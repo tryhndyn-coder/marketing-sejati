@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marketing Sejati</title>
+<meta name="theme-color" content="#4c7f5a">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, praktis, alat kerja lapangan yang sudah jadi
+   IDEA: buku saku marketing lapangan: check-in di kebun, lengkapi catatan nanti
+   PICTURE: aplikasinya sendiri dalam bingkai ponsel, dengan catatan keputusan di samping
+   COLOUR and TYPE: putih, hitam, hijau khas Sejahtera Tani (#4c7f5a, #2e4a3a, #a8d5ba); Geist
+   LAYOUT: ponsel di kiri dengan bilah tab bawah; keputusan & pertanyaan di kanan, turun di layar kecil */
+:root{color-scheme:light dark;--bg:light-dark(#eef2ef,#121614);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111,#ececec);--mute:light-dark(#5d6168,#9a9fa6);--line:light-dark(#d5d7db,#2e3135);--acc:#4c7f5a;--accInk:light-dark(#3b6a48,#a8d5ba);--soft:light-dark(#f4f4f5,#24272b);--ok:light-dark(#1a7f37,#4ac26b);--red:light-dark(#c4241a,#ff6b5e);--warn:light-dark(#8a5a00,#ffb547)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+h1{font-size:clamp(28px,3.4vw,38px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:0 0 4px;font-weight:600}
+h3{font-size:16px;margin:18px 0 8px;font-weight:600}
+p{margin:0 0 10px}
+.sub{color:var(--mute);font-size:14px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end}
+.brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:17px;margin-bottom:6px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--acc)}
+.role{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-left:auto;flex-wrap:wrap}
+.role button{border:0;background:none;font:inherit;font-size:14px;min-height:40px;padding:0 12px;border-radius:9px;color:var(--mute);cursor:pointer}
+.role button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:500}
+.phone{background:var(--card);border:1px solid var(--line);border-radius:30px;box-shadow:0 18px 50px #0002;overflow:hidden;display:flex;flex-direction:column;height:min(840px,calc(100vh - 40px));min-height:620px}
+@media(max-width:600px){.wrap{padding:0;display:block}.head,.side{display:none}.phone{border:0;border-radius:0;box-shadow:none;height:100dvh;min-height:0}}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.bar b{font-weight:600}.bar .net{margin-left:auto}
+.av{width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-weight:600;font-size:14px;flex:none}
+.scr{flex:1;overflow-y:auto;padding:16px 18px 28px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--card)}
+.tabs button{border:0;background:none;font:inherit;font-size:13px;min-height:60px;color:var(--mute);cursor:pointer;display:grid;place-items:center;gap:2px;padding:6px 2px;position:relative}
+.tabs button svg{width:22px;height:22px}
+.tabs button[aria-current=page]{color:var(--accInk);font-weight:600}
+.badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font-size:12px;line-height:18px}
+.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpi div{background:var(--soft);border-radius:12px;padding:10px}
+.kpi b{display:block;font-size:24px;line-height:1.1}.kpi span{font-size:13px;color:var(--mute)}
+.list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:4px;background:var(--card)}
+.item.click{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.item.click:hover{border-color:var(--mute)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grow{flex:1}
+.pill{font-size:13px;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.pill.ok{background:#1a7f3722;color:var(--ok)}.pill.no{background:#d92d2022;color:var(--red)}.pill.wait{background:#ffb40026;color:var(--warn)}.pill.acc{background:#4c7f5a1f;color:var(--accInk)}
+label,.lbl{display:block;font-size:14px;font-weight:500;margin:14px 0 5px}
+.lbl small,label small{font-weight:400;color:var(--mute)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.two label{margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{font:inherit;font-size:14px;min-height:38px;padding:0 12px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chips button.none[aria-pressed=true]{background:var(--soft);color:var(--mute);border-color:var(--line)}
+.btn{font:inherit;font-size:15px;font-weight:500;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.full{width:100%;margin-top:14px}
+.btn.sm{min-height:38px;font-size:14px;padding:0 12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.acts .btn{flex:1}
+.gps{display:flex;gap:10px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:10px}
+.gps i{width:10px;height:10px;border-radius:50%;background:var(--mute);flex:none}.gps.on i{background:var(--ok);box-shadow:0 0 0 4px #1a7f3726}.gps.far i{background:#ffb400;box-shadow:0 0 0 4px #ffb40030}
+.photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.photos img,.photos .add{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.photos .add{display:grid;place-items:center;border-style:dashed;color:var(--mute);font-size:13px;text-align:center;cursor:pointer;position:relative;margin:0;font-weight:400}
+.photos .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.note{border-left:3px solid var(--acc);background:#4c7f5a12;padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;margin:10px 0}
+.note.calm{border-color:var(--mute);background:var(--soft)}
+.back{border:0;background:none;font:inherit;color:var(--accInk);padding:0;min-height:36px;cursor:pointer;font-size:15px}
+.sect{margin-top:20px;padding-top:4px;border-top:1px solid var(--line)}
+.side{display:grid;gap:16px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.panel ol,.panel ul{margin:6px 0 0;padding-left:20px}.panel li{margin-bottom:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;transition:.25s;pointer-events:none;max-width:90vw;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+.empty{color:var(--mute);font-size:14px;text-align:center;padding:24px 8px}
+.money{white-space:nowrap;font-variant-numeric:tabular-nums}
+.search{margin:8px 0 12px}
+.ph{padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px}
+.photos.big img{width:100%;height:auto;max-height:none}.photos.big .ph{flex:1 1 100%}
+.contact{display:grid;gap:6px;margin-top:8px}.contact .row{gap:8px}.contact .num{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500;flex:1}
+.contact a{text-decoration:none;display:inline-grid;place-items:center}.btn.wa{background:#1a7f37;border-color:#1a7f37;color:#fff}
+.map{margin-top:10px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:light-dark(#e6efd9,#1f2a1c)}
+.map svg{display:block;width:100%;height:190px}.map .links{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--card);border-top:1px solid var(--line)}.map .links a{flex:1;text-decoration:none;display:grid;place-items:center}
+.geo{display:flex;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:#4c7f5a12;color:var(--ink)}.geo svg{color:var(--accInk);flex:none}.geo b{font-weight:600}
+button.add{font:inherit;font-size:13px;background:var(--card)}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dialog::backdrop{background:#000c}dialog img{width:100%;height:auto;display:block;border-radius:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div>
+      <div class="brand"><span class="dot"></span>Marketing Sejati</div>
+      <h1>Check-in sekali, data pelanggan langsung terisi</h1>
+      <p class="sub">Versi uji coba. GPS, kamera, dan nama lokasi sudah asli. Data tersimpan di HP masing-masing dan belum terkirim ke server, jadi supervisor belum bisa melihat laporan dari HP lain. Kirim ke Google Sheets belum aktif.</p>
+    </div>
+    <button class="btn sm" id="reset" type="button" style="margin-left:auto">Kosongkan data</button>
+  </div>
+
+  <div class="phone">
+    <div class="bar"><div class="av" id="av">MS</div><div><b id="who">Marketing Sejati</b><div class="sub" id="whoRole">Marketing · Sulawesi Tengah</div></div><button class="pill ok net" id="net" style="border:0;cursor:pointer;font:inherit;font-size:13px">Online</button><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div>
+    <div class="scr" id="scr"></div>
+    <nav class="tabs" aria-label="Menu aplikasi">
+      <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+      <button data-tab="visit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Kunjungan<span id="bDraft"></span></button>
+      <button data-tab="cust"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.7 3 2.4 3.5 5.2"/></svg>Pelanggan</button>
+      <button data-tab="calc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M14 11h2M8 15h2M14 15h2M8 18h2M14 18h2"/></svg>Kalkulator</button>
+    </nav>
+  </div>
+
+  <aside class="side">
+    <div class="panel">
+      <h2>Yang sudah kita sepakati</h2>
+      <ul>
+        <li><b>Tahap 1:</b> laporan kunjungan harian dan kalkulator dosis. Pengajuan SPD ditunda.</li>
+        <li><b>Satu layar, tidak isi dua kali.</b> Setelah pelanggan dipilih, alamat, telepon, segmen, komoditi, dan luas lahan langsung terisi dari rekap. Marketing cukup mengubah yang berbeda.</li>
+        <li><b>Tanpa batas waktu.</b> Laporan bisa disimpan setengah jadi dan dilengkapi kapan saja. Supervisor melihat jeda antara kunjungan dan saat laporan dilengkapi.</li>
+        <li><b>Foto hanya dari kamera aplikasi,</b> dengan watermark waktu (WITA), koordinat, akurasi, alamat, nama marketing, dan pelanggan.</li>
+        <li><b>Tarik ke Google Sheets</b> dengan filter tanggal, marketing, dan wilayah, plus opsi kirim otomatis setiap hari.</li>
+        <li><b>Isian mengikuti rekap Sulteng,</b> dengan pilihan "Tanpa keterangan" menggantikan tanda "-".</li>
+        <li><b>Luas lahan</b> diisi angka dengan pilihan satuan, dan disimpan apa adanya.</li>
+        <li><b>Satu akun per marketing.</b> Nama marketing tercatat otomatis dari akun yang dipakai. Kolom tim, produk yang ditawarkan, dan harga pesaing dihapus.</li>
+        <li><b>Segmen bisa ditambah</b> oleh marketing, dengan saran segmen yang mirip supaya tidak muncul variasi ganda.</li>
+        <li><b>Isian menyesuaikan segmen.</b> Komoditi dan luas lahan hanya muncul untuk Petani dan Kelompok tani / Gapoktan, serta segmen baru yang ditandai punya lahan. Pengepul hanya mengisi komoditi.</li>
+        <li><b>Kalkulator Pupuk Pintar</b> jadi menu tersendiri, terpisah dari laporan, dengan rumus tetap seperti aslinya.</li>
+        <li><b>Melengkapi gaji.id,</b> tidak menggantikan absensi atau penggajian.</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h2>Masih perlu jawaban Anda</h2>
+      <ol>
+                        <li><b>Rekap luas dalam hektare.</b> Isian tetap sesuai satuan aslinya. Bolehkah laporan bulanan kantor menampilkan juga padanannya dalam hektare supaya bisa dijumlahkan?</li>
+        <li><b>Pengguna.</b> Siapa saja marketing dan supervisornya, dan apakah ada tim selain Sulteng?</li>
+        <li><b>Google Sheets tujuan.</b> Mau memakai satu sheet kantor yang sudah ada, atau saya buatkan sheet baru dengan tab per bulan?</li>
+      </ol>
+    </div>
+  </aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<dialog id="lb" aria-label="Foto"><img id="lbImg" alt="Foto kunjungan ukuran penuh"></dialog>
+<datalist id="koms"></datalist><datalist id="addrs"></datalist>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const NONE='Tanpa keterangan';
+const DEFACC=[{u:'ilham',n:'Ilham Nurdin',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'risal',n:'Risal',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ambo',n:'Ambo Tuo',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'barlin',n:'Barlin',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'juang',n:'Juang Nasakti Rambe',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ainul',n:'Ibu Ainul Munir',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'try',n:'Bu Try',role:'spv',area:'Kantor',pw:'sejati',on:true}];
+const ACCVER=4;
+const ROLES={sales:'Marketing',spv:'Supervisor'};
+const curAcc=()=>db&&db.acc.find(a=>a.u===db.cur);
+const TEAMF=()=>db.acc.filter(a=>a.role==='sales').map(a=>a.n);
+const ini=n=>n.split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase();
+const SEG=['Petani','Toko pertanian','Kelompok tani / Gapoktan','Pengepul','Pemerintah desa','Dinas / PPL','Perusahaan / lembaga','Lainnya',NONE];
+const LAHAN=['Petani','Kelompok tani / Gapoktan',NONE,''];
+const JABSEG=['Kelompok tani / Gapoktan','Pemerintah desa','Dinas / PPL','Perusahaan / lembaga','Lainnya'];
+let KOM=['Padi','Jagung','Kakao','Pisang','Hortikultura','Kelapa dalam','Cengkeh','Anggur','Tomat','Durian','Sawit','Bawang merah','Cabai','Jagung manis'],KOMALL=KOM,ADDR=[];
+const UNIT=['ha','are','rante (400 m²)','tumbak (14 m²)','m²','p × l (meter)','Lainnya',NONE];
+const KAL='https://kalkulator-pupuk-sejati.vercel.app/';
+const PROD=['NexBio','Gamagora','Mahkota KCl','Mutiara 16-16-16','Pupuk non-subsidi lain'];
+const MINAT=['Tertarik','Pikir-pikir','Belum tertarik',NONE];
+const KEY='marketing-sejati-v8';
+const d0=new Date();const ymd=x=>x.toISOString().slice(0,10);
+const ago=(days,h,m)=>{const d=new Date(d0);d.setDate(d.getDate()-days);d.setHours(h,m,0,0);return d.toISOString()};
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const TZ={timeZone:'Asia/Makassar'};
+const stampTime=iso=>new Date(iso).toLocaleString('id-ID',{...TZ,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WITA';
+
+let db=null,role='sales',tab='home',view=null,online=true,q='',f=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say('Penyimpanan browser penuh. Di aplikasi jadi, foto langsung terkirim ke server.')}};
+const toastEl=$('#toast');let tt;
+const say=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3400)};
+const me=()=>curAcc()?.n||'';
+const cust=id=>db.cust.find(c=>c.id===id)||{name:'?',addr:'',kom:[]};
+const tm=iso=>new Date(iso).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const dt=iso=>{const d=new Date(iso);const diff=Math.round((new Date(ymd(d0))-new Date(ymd(d)))/864e5);return diff===0?'Hari ini':diff===1?'Kemarin':d.toLocaleDateString('id-ID',{day:'numeric',month:'short'})};
+const gap=v=>{const h=(new Date(v.done)-new Date(v.at))/36e5;return h<1?'dilengkapi di lokasi':h<24?`dilengkapi ${Math.round(h)} jam kemudian`:`dilengkapi ${Math.round(h/24)} hari kemudian`};
+const mine=()=>db.visits.filter(v=>role==='spv'||v.who===me());
+const drafts=()=>mine().filter(v=>!v.done);
+const locPill=v=>!v.gps?'<span class="pill no">Tanpa lokasi</span>':v.dist>300?`<span class="pill wait">${v.dist} m dari titik pelanggan</span>`:`<span class="pill ok">Lokasi ±${v.gps.acc} m</span>`;
+
+/* ---- foto & watermark ---- */
+function scene(seed){
+  const c=document.createElement('canvas');c.width=1024;c.height=768;const x=c.getContext('2d');if(!x)return null;
+  const g=x.createLinearGradient(0,0,0,768);g.addColorStop(0,'#9cc9e8');g.addColorStop(.45,'#dbe9f0');g.addColorStop(.46,'#7aa04a');g.addColorStop(1,'#3d6b2a');x.fillStyle=g;x.fillRect(0,0,1024,768);
+  x.fillStyle='#5b7f8f';x.beginPath();x.moveTo(0,350);x.quadraticCurveTo(300,230+seed*20,620,330);x.quadraticCurveTo(820,260,1024,320);x.lineTo(1024,355);x.lineTo(0,355);x.fill();
+  x.strokeStyle='#2f5520';x.lineWidth=3;for(let i=0;i<26;i++){x.beginPath();x.moveTo(512,360);x.lineTo(-400+i*70,768);x.stroke()}
+  return c;
+}
+function stamp(canvas,info){
+  const W=canvas.width,H=canvas.height,x=canvas.getContext('2d');const fs=Math.max(14,Math.round(W/38));const lines=[stampTime(info.at),`${info.lat.toFixed(6)}, ${info.lng.toFixed(6)}  ·  akurasi ±${info.acc} m`,info.addr||NONE,`${info.who}  ·  ${info.cust}`];
+  const pad=fs*.8,bh=lines.length*fs*1.35+pad*2+fs*.9;
+  x.fillStyle='rgba(0,0,0,.58)';x.fillRect(0,H-bh,W,bh);
+  x.fillStyle='#4c7f5a';x.fillRect(0,H-bh,Math.max(6,W/160),bh);
+  x.fillStyle='#fff';x.textBaseline='top';
+  lines.forEach((l,i)=>{x.font=`${i===0?600:400} ${fs}px Geist,system-ui,sans-serif`;x.fillText(l,pad*1.4,H-bh+pad+i*fs*1.35,W-pad*3)});
+  x.font=`500 ${Math.round(fs*.7)}px Geist,system-ui,sans-serif`;x.fillStyle='rgba(255,255,255,.75)';x.fillText('Marketing Sejati · foto kamera aplikasi',pad*1.4,H-pad-fs*.8);
+  return canvas.toDataURL('image/jpeg',.72);
+}
+function fromFile(file,cb){const img=new Image();img.onload=()=>{const sc=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);cb(c)};img.src=URL.createObjectURL(file)}
+const stampInfo=v=>{const c=cust(v.cust);return {at:new Date().toISOString(),lat:v.gps.lat,lng:v.gps.lng,acc:v.gps.acc,addr:addrOf(v)||c.addr,who:me(),cust:c.name}};
+
+/* ---- GPS (simulasi) ---- */
+function simGps(v){
+  const c=v.cust&&cust(v.cust);const base=c&&c.pin?c.pin:[-0.95+Math.random()*.1,119.85+Math.random()*.1];
+  const far=c&&c.pin&&Math.random()<.2;const off=far?.006:.0003;
+  const lat=base[0]+(Math.random()-.5)*off,lng=base[1]+(Math.random()-.5)*off;
+  v.gps={lat,lng,acc:Math.round(5+Math.random()*12)};
+  v.dist=c&&c.pin?Math.round(Math.hypot((lat-base[0])*111e3,(lng-base[1])*111e3)):0;
+  v.geo=reverseGeo(v,c);
+  if(v.geo)Object.assign(v,{desa:v.geo.desa,kec:v.geo.kec,kab:v.geo.kab});
+}
+/* Simulasi: di aplikasi jadi, titik GPS dikirim ke layanan peta (reverse geocoding). */
+function reverseGeo(v,c){
+  if(c&&c.desa&&c.kec&&c.kab&&!(v.dist>300))return {desa:c.desa,kec:c.kec,kab:c.kab};
+  const ks=Object.keys(WIL).filter(k=>Object.values(WIL[k]).some(d=>d.length));if(!ks.length)return null;
+  const kab=c&&c.kab&&WIL[c.kab]?c.kab:ks[Math.floor(Math.random()*ks.length)];
+  const kcs=Object.keys(WIL[kab]).filter(k=>WIL[kab][k].length);const kec=kcs[Math.floor(Math.random()*kcs.length)];
+  const ds=WIL[kab][kec];return {desa:ds[Math.floor(Math.random()*ds.length)],kec,kab};
+}
+const geoLine=g=>g&&(g.desa||g.kec||g.kab)?`<div class="geo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>${g.desa?'Desa/Kel. '+esc(g.desa):'Desa belum terbaca'}</b><div class="sub">${g.kec?'Kec. '+esc(g.kec)+' · ':''}${esc(kabTxt(g.kab))}</div></div></div>`:'';
+
+/* ---- GPS asli + nama lokasi (OpenStreetMap Nominatim) ---- */
+function calcDist(v){const c=v.cust&&cust(v.cust);v.dist=c&&c.pin&&v.gps?Math.round(Math.hypot((v.gps.lat-c.pin[0])*111e3,(v.gps.lng-c.pin[1])*111e3*Math.cos(v.gps.lat*Math.PI/180))):0}
+function takeGps(v){
+  if(!navigator.geolocation){say('HP ini tidak mendukung GPS di browser.');return}
+  v.gps=null;v.geo=null;v.geoErr=false;v.gpsBusy=true;
+  navigator.geolocation.getCurrentPosition(p=>{v.gpsBusy=false;v.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};calcDist(v);if(f===v){readForm();render()}geocode(v)},
+    err=>{v.gpsBusy=false;if(f===v){readForm();render()}say(err.code===1?'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser.':'Lokasi belum didapat. Coba lagi di tempat terbuka.')},
+    {enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+function geocode(v){
+  if(!navigator.onLine){v.geoErr=true;if(f===v){readForm();render()}return}
+  const strip=(x,re)=>String(x||'').replace(re,'').trim();
+  fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${v.gps.lat}&lon=${v.gps.lng}&zoom=18&addressdetails=1&accept-language=id`).then(r=>r.json()).then(j=>{
+    const a=j.address||{};
+    let kab=a.county||a.regency||a.city||a.state_district||'';kab=/^kota\s/i.test(kab)?kab:strip(kab,/^kabupaten\s+/i);
+    const kec=strip(a.city_district||a.district||a.subdistrict||a.municipality,/^kecamatan\s+/i);
+    const desa=strip(a.village||a.suburb||a.hamlet||a.quarter||a.neighbourhood,/^(desa|kelurahan)\s+/i);
+    if(!kab&&!kec&&!desa)throw 0;
+    v.geo={desa,kec,kab,src:'OpenStreetMap'};
+    if(f===v){readForm();if(desa)v.desa=desa;if(kec)v.kec=kec;if(kab)v.kab=kab;render()}
+  }).catch(()=>{v.geoErr=true;if(f===v){readForm();render()}});
+}
+
+/* ---- wilayah administratif ---- */
+const KAB=['Kota Palu','Sigi','Donggala','Parigi Moutong','Poso','Morowali','Morowali Utara','Banggai','Banggai Kepulauan','Banggai Laut','Tojo Una-Una','Tolitoli','Buol','Pasangkayu'];
+let WIL={};
+const kabTxt=k=>!k?'':k.startsWith('Kota')?k:'Kab. '+k;
+const addrOf=o=>[o.det,o.desa&&'Desa/Kel. '+o.desa,o.kec&&'Kec. '+o.kec,kabTxt(o.kab)].filter(Boolean).join(', ');
+const kecOpts=k=>Object.keys(WIL[k]||{}).sort();
+const desaOpts=(k,kc)=>((WIL[k]||{})[kc]||[]);
+function wilForm(o,pre){
+  return `<div class="two"><div><label for="${pre}Kab">Kabupaten/Kota</label><select id="${pre}Kab"><option value="">Pilih…</option>${[...new Set([...KAB,o.kab].filter(Boolean))].map(k=>`<option value="${esc(k)}" ${k===o.kab?'selected':''}>${esc(kabTxt(k))}</option>`).join('')}</select></div>
+  <div><label for="${pre}Kec">Kecamatan</label><input id="${pre}Kec" list="${pre}dlKec" value="${esc(o.kec||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlKec">${kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
+  <label for="${pre}Desa">Kelurahan/Desa</label><input id="${pre}Desa" list="${pre}dlDesa" value="${esc(o.desa||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlDesa">${desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+  <label for="${pre}Det">Detail alamat <small>(opsional: jalan, dusun, patokan)</small></label><input id="${pre}Det" value="${esc(o.det||'')}">`;
+}
+
+/* ---- peta titik ---- */
+const gmap=(lat,lng)=>`https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
+const groute=(lat,lng)=>`https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(6)}`;
+function miniMap(g,pin,dist){
+  if(!g)return '';
+  const W=400,H=190,cx=W/2,cy=H/2;
+  const dx=pin?(pin[1]-g.lng)*111e3:0,dy=pin?(pin[0]-g.lat)*111e3:0;
+  const span=Math.max(60,g.acc*1.6,Math.abs(dx)*1.3,Math.abs(dy)*1.3);const k=(H/2-18)/span;
+  const px=cx+dx*k,py=cy-dy*k,r=Math.max(6,g.acc*k);
+  const sc=[10,25,50,100,250,500,1000,2000].find(m=>m*k>=50)||2000;
+  const grid=[...Array(9)].map((_,i)=>`<path d="M${i*50} 0V${H}M0 ${i*25}H${W}" stroke="currentColor" stroke-opacity=".08"/>`).join('');
+  return `<div class="map"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta titik check-in${pin?' dan titik pelanggan':''}" style="color:var(--ink)">
+  ${grid}<path d="M0 ${H*.72} C120 ${H*.6} 260 ${H*.9} ${W} ${H*.68}" style="stroke:light-dark(#fff,#3a4436)" stroke-width="9" fill="none"/>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="#4c7f5a" fill-opacity=".14" stroke="#4c7f5a" stroke-opacity=".5"/>
+  ${pin?`<path d="M${cx} ${cy}L${px} ${py}" stroke="currentColor" stroke-dasharray="4 4" stroke-opacity=".6"/>
+  <path d="M${px} ${py}c0-7-9-10-9-17a9 9 0 0 1 18 0c0 7-9 10-9 17z" transform="translate(0,0)" fill="currentColor"/><circle cx="${px}" cy="${py-17}" r="3.5" style="fill:light-dark(#fff,#1d1f22)"/>
+  <text x="${(cx+px)/2+8}" y="${(cy+py)/2-6}" font-size="13" fill="currentColor" font-family="Geist,system-ui">${dist} m</text>`:''}
+  <circle cx="${cx}" cy="${cy}" r="7" fill="#4c7f5a" stroke="#fff" stroke-width="3"/>
+  <path d="M12 ${H-14}h${sc*k}" stroke="currentColor" stroke-width="2"/><text x="12" y="${H-20}" font-size="12" fill="currentColor" font-family="Geist,system-ui">${sc>=1000?sc/1000+' km':sc+' m'}</text>
+  </svg><div class="links"><a class="btn sm" href="${gmap(g.lat,g.lng)}" target="_blank" rel="noopener">Titik check-in di Google Maps ↗</a>${pin?`<a class="btn sm" href="${groute(pin[0],pin[1])}" target="_blank" rel="noopener">Rute ke pelanggan ↗</a>`:''}</div></div>`;
+}
+
+/* ---- nomor HP ---- */
+const nums=c=>String(c.phone||'').split('/').map(x=>x.replace(/\D/g,'')).filter(x=>x.length>=9);
+const fmtPh=n=>n.replace(/^(\d{4})(\d{4})(\d+)$/,'$1-$2-$3');
+const intl=n=>n.startsWith('0')?'62'+n.slice(1):n;
+const validPh=n=>/^(08|628)\d{7,11}$/.test(n);
+function contact(c,edit){
+  const ns=nums(c);
+  if(!ns.length)return `<div class="contact"><div class="row"><span class="pill wait">Belum ada nomor HP</span></div>${edit?`<div class="row"><input id="phIn" inputmode="tel" placeholder="mis. 0812 3456 7890" style="flex:1" aria-label="Nomor HP pelanggan"><button type="button" class="btn sm" data-phsave="${esc(c.id)}">Simpan</button></div>`:''}</div>`;
+  return `<div class="contact">${ns.map(n=>`<div class="row"><span class="num">${esc(fmtPh(n))}</span><a class="btn sm" href="tel:${esc(n)}">Telepon</a><a class="btn sm wa" href="https://wa.me/${esc(intl(n))}" target="_blank" rel="noopener">WhatsApp</a></div>`).join('')}</div>`;
+}
+
+/* ---- segmen yang bisa ditambah ---- */
+let addSeg=null;
+const needKom=seg=>seg==='Pengepul'||needLand(seg);
+const needLand=seg=>LAHAN.includes(seg)||(db.segLahan||[]).includes(seg);
+const segList=cur=>{const base=[...SEG.filter(x=>x!==NONE),...(db.segX||[])];if(cur&&!base.includes(cur)&&cur!==NONE)base.push(cur);return base.concat(NONE)};
+const norm=x=>x.toLowerCase().replace(/[^a-z0-9]/g,'');
+const similar=t=>{const n=norm(t||'');if(n.length<3)return [];return segList().filter(x=>x!==NONE).filter(x=>{const m=norm(x);return m.includes(n)||n.includes(m)||x.toLowerCase().split(/[^a-z]+/).some(w=>w.length>3&&t.toLowerCase().includes(w))})};
+
+/* ---- Google Sheets ---- */
+let ex={from:'',to:'',who:'',reg:'',auto:false,last:null};
+const region=a=>{const m=String(a||'').match(/(Kab\.?\s+[^,]+|Kota\s+[^,]+)/i);return m?m[1].replace(/^Kab\.?\s*/i,'Kab. ').trim():'Lainnya'};
+const exRows=()=>db.visits.filter(v=>{const d=ymd(new Date(v.at));return(!ex.from||d>=ex.from)&&(!ex.to||d<=ex.to)&&(!ex.who||v.who===ex.who)&&(!ex.reg||kabTxt(cust(v.cust).kab||'')===ex.reg)});
+function sheetPanel(){
+  const regs=[...new Set(db.visits.map(v=>kabTxt(cust(v.cust).kab||'')).filter(Boolean))].sort();const n=exRows().length;
+  return `<div class="item" style="gap:0;margin-top:4px"><b>Tarik data ke Google Sheets</b>
+  <div class="two"><div><label for="exF">Dari</label><input id="exF" type="date" value="${esc(ex.from)}"></div><div><label for="exT">Sampai</label><input id="exT" type="date" value="${esc(ex.to)}"></div></div>
+  <div class="two"><div><label for="exW">Marketing</label><select id="exW"><option value="">Semua</option>${TEAMF().map(t=>`<option ${t===ex.who?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
+  <div><label for="exR">Wilayah</label><select id="exR"><option value="">Semua</option>${regs.map(r=>`<option ${r===ex.reg?'selected':''}>${esc(r)}</option>`).join('')}</select></div></div>
+  <p class="sub" style="margin:10px 0 0">${n} kunjungan siap dikirim. Kolom sama dengan rekap Sulteng, ditambah koordinat, akurasi, link foto, dan status laporan.</p>
+  <div class="acts"><button class="btn" id="copyXl">Salin tabel</button><button class="btn pri" id="toSheet" ${n?'':'disabled'}>Kirim ke Google Sheets</button></div>
+  <label class="row" style="font-weight:400;margin-top:12px;gap:10px;cursor:pointer"><input type="checkbox" id="exAuto" ${ex.auto?'checked':''} style="width:22px;min-height:22px"> Kirim otomatis setiap hari pukul 18.00 WITA</label>
+  ${ex.last?`<p class="sub" style="margin:8px 0 0">Terakhir dikirim ${esc(ex.last.t)} · ${ex.last.n} baris ke sheet “Rekap Kunjungan Sulteng 2026”, tab ${esc(ex.last.tab)}.</p>`:''}
+  </div>`;
+}
+
+/* ---- tampilan ---- */
+function visitCard(v){
+  const c=cust(v.cust);
+  return `<li><button class="item click" data-open="${esc(v.id)}"><div class="row"><b class="grow">${esc(c.name)}</b><span class="sub">${esc(dt(v.at))} · ${esc(tm(v.at))}</span></div>
+  <div class="row">${v.done?`<span class="pill ok">Lengkap</span>`:`<span class="pill wait">Perlu dilengkapi</span>`}${role==='spv'?`<span class="pill">${esc(v.who)}</span>`:''}${locPill(v)}<span class="pill">${v.photos.length} foto</span></div>
+  <div class="sub">${esc(c.addr||NONE)}${v.done?' · '+esc(gap(v)):''}</div></button></li>`;
+}
+const list=(arr,empty)=>arr.length?`<ul class="list">${arr.map(visitCard).join('')}</ul>`:`<div class="empty">${empty}</div>`;
+
+function home(){
+  const all=mine(),today=all.filter(v=>dt(v.at)==='Hari ini'),dr=drafts();
+  if(role==='spv'){const far=all.filter(v=>v.dist>300).length;
+    return `<h2>Ringkasan tim</h2><p class="sub">Kunjungan tim marketing Sulawesi Tengah.</p>
+    <div class="kpi"><div><b>${today.length}</b><span>kunjungan hari ini</span></div><div><b>${dr.length}</b><span>belum lengkap</span></div><div><b>${far}</b><span>lokasi perlu dicek</span></div></div>
+    ${sheetPanel(all)}
+    <button class="btn full" id="goAcc">Kelola akun (${db.acc.filter(a=>a.on).length} aktif)</button>
+    <h3>Semua kunjungan</h3>${list(all,'Belum ada kunjungan.')}`}
+  return `<h2>Selamat pagi, ${esc(me().replace(/^(pak|bu|ibu|bapak)\s+/i,'').split(' ')[0])}</h2><p class="sub">Isi di lokasi seperlunya. Sisanya bisa dilengkapi kapan saja.</p>
+  <div class="kpi"><div><b>${today.length}</b><span>kunjungan hari ini</span></div><div><b>${dr.length}</b><span>perlu dilengkapi</span></div><div><b>${db.cust.length}</b><span>pelanggan</span></div></div>
+  <button class="btn pri full" id="goCi" style="margin-top:0">Check-in kunjungan</button>
+  ${dr.length?`<div class="note calm">Ada ${dr.length} kunjungan yang belum dilengkapi. Tidak perlu terburu-buru.</div>`:''}
+  <h3>Kunjungan terakhir</h3>${list(mine().slice(0,4),'Belum ada kunjungan.')}`;
+}
+function visitTab(){
+  if(view?.k==='form')return form();
+  if(view?.k==='v'){const v=db.visits.find(x=>x.id===view.id);return role==='spv'||v.done&&!view.edit?readOnly(v):form()}
+  const dr=drafts(),dn=mine().filter(v=>v.done);
+  return `<div class="row"><h2 class="grow">Kunjungan</h2>${role==='sales'?'<button class="btn pri sm" id="goCi">+ Check-in</button>':''}</div>
+  <h3>Perlu dilengkapi (${dr.length})</h3>${list(dr,'Semua laporan sudah lengkap.')}
+  <h3>Sudah lengkap (${dn.length})</h3>${list(dn,'Belum ada.')}`;
+}
+const chips=(name,opts,sel,multi)=>`<div class="chips" data-chips="${name}" data-multi="${multi?1:0}">${opts.map(o=>`<button type="button" class="${o===NONE?'none':''}" aria-pressed="${multi?sel.includes(o):sel===o}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+const photoStrip=v=>v.photos.map((p,i)=>`<button type="button" class="ph" data-ph="${i}" aria-label="Lihat foto ${i+1}"><img src="${esc(p)}" alt="Foto kunjungan ${i+1} dengan watermark lokasi"></button>`).join('');
+
+function form(){
+  const v=f;const c=v.cust?cust(v.cust):null;const isNew=view.k==='form';
+  const hits=q?db.cust.filter(x=>(x.name+' '+x.addr).toLowerCase().includes(q.toLowerCase())):db.cust;
+  const komOpts=[...new Set([...KOM,...v.kom.filter(k=>k!==NONE)])].concat(NONE);
+  return `<button class="back" data-back>← ${isNew?'Batal':'Kembali'}</button><h2>${isNew?'Check-in kunjungan':'Lengkapi laporan'}</h2>
+  <div class="gps ${v.gps?(v.dist>300?'far':'on'):''}"><i></i><span class="grow">${v.gps?`${v.gps.lat.toFixed(5)}, ${v.gps.lng.toFixed(5)} · ±${v.gps.acc} m${c&&c.pin?` · ${v.dist} m dari titik pelanggan`:''}`:(v.gpsBusy?'Mengambil lokasi… (bisa 5–20 detik)':'Lokasi belum didapat. Tekan Ulangi.')}${v.geoErr?'<br><span class="sub">Nama desa tidak terbaca otomatis. Isi manual di bawah.</span>':''}</span>${isNew?'<button type="button" class="btn sm" id="bGps">Ulangi</button>':''}</div>
+  ${geoLine(v.geo||(v.desa?{desa:v.desa,kec:v.kec,kab:v.kab}:null))}
+  ${c?miniMap(v.gps,c.pin,v.dist):miniMap(v.gps,null,0)}
+  ${v.dist>300?`<p class="sub" style="margin:6px 0 0">Lokasi agak jauh dari titik pelanggan. Tetap bisa disimpan, supervisor akan melihat tandanya.</p>`:''}
+  <span class="lbl">Pelanggan</span>
+  ${c?`<div class="item"><div class="row"><b class="grow">${esc(c.name)}</b>${isNew?'<button type="button" class="btn sm" data-pick="">Ganti</button>':''}</div>${contact(c,true)}${c.n?`<div class="sub">${c.n}× dikunjungi · terakhir ${esc(new Date(c.last+'T00:00').toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}))}</div>`:''}</div>`:
+   v.newc?`<div class="item"><label for="nName" style="margin-top:0">Nama / toko</label><input id="nName" value="${esc(v.nName||'')}"><label for="nPh">No. telepon</label><input id="nPh" inputmode="tel" value="${esc(v.nPh||'')}"><div class="acts"><button type="button" class="btn" data-pick="">Batal</button><button type="button" class="btn pri" id="addC">Pakai pelanggan ini</button></div></div>`:
+   `<input class="search" id="cq" placeholder="${db.cust.length?`Cari dari ${db.cust.length} pelanggan: nama atau desa…`:'Belum ada pelanggan. Tambah pelanggan baru di bawah.'}" value="${esc(q)}" aria-label="Cari pelanggan">
+   <ul class="list">${hits.slice(0,5).map(x=>`<li><button type="button" class="item click" data-pick="${esc(x.id)}"><div class="row"><b class="grow">${esc(x.name)}</b>${x.n?`<span class="pill">${x.n}×</span>`:''}</div><span class="sub">${esc(x.seg)} · ${esc(x.addr||NONE)}</span></button></li>`).join('')}
+   <li><button type="button" class="item click" data-newc><b>+ Pelanggan baru</b><span class="sub">Titik lokasinya diambil dari check-in ini</span></button></li></ul>`}
+  ${c?`<span class="lbl">Foto <small>(kamera aplikasi, watermark otomatis)</small></span>
+  <div class="photos">${photoStrip(v)}<label class="add">Kamera<input type="file" accept="image/*" capture="environment" id="cam" aria-label="Buka kamera"></label><button type="button" class="add" id="camDemo" hidden>Foto contoh</button></div>
+  <form id="fDet">
+  <p class="sub" style="margin:14px 0 0">Isian di bawah sudah terisi dari data pelanggan. Ubah hanya yang berbeda.</p>
+  ${v.geo?`<p class="sub" style="margin:10px 0 0">Kelurahan/desa, kecamatan, dan kabupaten terisi otomatis dari titik GPS (OpenStreetMap). Ubah kalau kurang tepat.</p>`:''}
+  ${wilForm(v,'d')}
+  <span class="lbl">Segmen / kategori</span>${chips('seg',segList(v.seg),v.seg,false)}
+  ${addSeg===null?`<button type="button" class="back" id="segNew" style="margin-top:4px">+ Tambah pilihan</button>`:`<div class="item" style="margin-top:8px"><label for="segIn" style="margin-top:0">Nama segmen baru</label><input id="segIn" value="${esc(addSeg)}" placeholder="mis. Penyuluh swasta"><label class="row" style="font-weight:400;gap:10px;cursor:pointer"><input type="checkbox" id="segLand" style="width:22px;min-height:22px"> Segmen ini punya kebun/lahan (tampilkan komoditi dan luas lahan)</label>${similar(addSeg).length?`<p class="sub" style="margin:8px 0 4px">Mirip dengan yang sudah ada, pilih ini saja?</p><div class="chips">${similar(addSeg).map(x=>`<button type="button" data-segpick="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<div class="acts"><button type="button" class="btn" id="segCancel">Batal</button><button type="button" class="btn pri" id="segAdd">Tambah</button></div></div>`}
+  ${JABSEG.includes(v.seg)?`<label for="dJab">Jabatan <small>(mis. Kades, Ketua Gapoktan, Kabid)</small></label><input id="dJab" value="${esc(v.jab)}">`:''}
+  ${needKom(v.seg)?`
+  <span class="lbl">Komoditi <small>(boleh lebih dari satu)</small></span>${chips('kom',komOpts,v.kom,true)}
+  <div class="row" style="margin-top:6px"><input id="komAdd" list="koms" placeholder="Komoditi lain…" style="flex:1" aria-label="Tambah komoditi lain"><button type="button" class="btn sm" id="komAddB">Tambah</button></div>
+  ${needLand(v.seg)?`  <div class="two"><div><label for="dLuas">Luas lahan</label><input id="dLuas" placeholder="${v.unit==='p × l (meter)'?'mis. 60 × 70':'mis. 1,5'}" value="${esc(v.luas)}"></div>
+  <div><label for="dUnit">Satuan</label><select id="dUnit">${UNIT.map(u=>`<option ${u===v.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div></div>`:''}
+`:`<p class="sub" style="margin:10px 0 0">Segmen ini tidak memerlukan komoditi dan luas lahan.</p>`}
+  <span class="lbl">Minat pelanggan</span>${chips('minat',MINAT,v.minat,false)}
+  <label for="dKet">Keterangan</label><textarea id="dKet" placeholder="Cerita kunjungan: kondisi tanaman, pupuk yang dipakai, produk yang dibahas, kebutuhan petani…">${esc(v.ket)}</textarea>
+  <div class="two"><div><label for="dFu">Tindak lanjut</label><input id="dFu" type="date" value="${esc(v.fu)}"></div><div><label for="dFuN">Rencana</label><input id="dFuN" placeholder="mis. demplot" value="${esc(v.fuNote)}"></div></div>
+  <div class="acts"><button type="button" class="btn" id="saveDraft">Simpan, lengkapi nanti</button><button class="btn pri">Simpan lengkap</button></div>
+  <p class="sub" style="margin-top:8px">${online?'Langsung terkirim.':'Sedang offline: tersimpan di HP dan terkirim otomatis saat ada sinyal.'}</p></form>`:''}`;
+}
+function readOnly(v){
+  const c=cust(v.cust);const fl=(l,x)=>`<div><span class="sub">${l}</span><div>${esc(x||NONE)}</div></div>`;
+  return `<button class="back" data-back>← Kembali</button><h2>${esc(c.name)}</h2><p class="sub">${esc(c.addr||NONE)}</p>${contact(c,false)}
+  <div class="row" style="margin-top:8px">${locPill(v)}<span class="pill">${esc(dt(v.at))} · ${esc(tm(v.at))}</span>${v.done?`<span class="pill ok">${esc(gap(v))}</span>`:'<span class="pill wait">Belum lengkap</span>'}</div>
+  ${geoLine(v.desa?{desa:v.desa,kec:v.kec,kab:v.kab}:null)}${miniMap(v.gps,c.pin,v.dist)}<div class="photos big">${photoStrip(v)||'<span class="sub">Tidak ada foto.</span>'}</div>
+  <div class="sect" style="display:grid;gap:10px">${fl('Marketing',v.who)}${fl('Segmen',v.seg+(v.jab?' · '+v.jab:''))}${needKom(v.seg)?fl('Komoditi',v.kom.join(', ')):''}${needLand(v.seg)?fl('Luas lahan',v.luas?v.luas+' '+v.unit:''):''}${fl('Minat',v.minat)}${fl('Keterangan',v.ket)}${fl('Tindak lanjut',v.fu?v.fu+' · '+v.fuNote:'')}</div>
+  ${role==='sales'?'<button class="btn full" id="editV">Ubah laporan</button>':''}`;
+}
+const GAPS=[['ph','nomor HP',c=>!nums(c).length],['addr','desa/kec/kab',c=>!c.desa||!c.kec||!c.kab],['seg','segmen',c=>!c.seg||c.seg===NONE],['kom','komoditi',c=>needKom(c.seg)&&!c.kom.length],['luas','luas lahan',c=>needLand(c.seg)&&!c.luas]];
+const PINF=['pin','titik lokasi',c=>!c.pin];
+const gaps=c=>GAPS.filter(g=>g[2](c));
+let cf='all',cedit=false;
+function custTab(){
+  if(view?.k==='c'){const c=cust(view.id);const vs=db.visits.filter(v=>v.cust===c.id);const gs=gaps(c);
+    if(cedit)return `<button class="back" id="ceCancel">← Batal</button><h2>Lengkapi data pelanggan</h2><p class="sub">${esc(c.name)}</p>
+    ${wilForm(c,'ce')}
+    <label for="cePh">Nomor HP <small>(pisahkan dengan / jika lebih dari satu)</small></label><input id="cePh" inputmode="tel" value="${esc(nums(c).join(' / '))}">
+    <label for="ceSeg">Segmen</label><select id="ceSeg">${segList(c.seg).map(x=>`<option ${x===c.seg?'selected':''}>${esc(x)}</option>`).join('')}</select>
+    <label for="ceKom">Komoditi <small>(pisahkan dengan koma)</small></label><input id="ceKom" list="koms" value="${esc(c.kom.join(', '))}">
+    <div class="two"><div><label for="ceLuas">Luas lahan</label><input id="ceLuas" value="${esc(c.luas)}"></div><div><label for="ceUnit">Satuan</label><select id="ceUnit">${UNIT.map(u=>`<option ${u===c.unit?'selected':''}>${esc(u)}</option>`).join('')}</select></div></div>
+    <p class="sub" style="margin-top:10px">Titik lokasi tidak bisa diisi manual. Titik tersimpan otomatis saat check-in di lokasi pelanggan.</p>
+    <button class="btn pri full" id="ceSave">Simpan data pelanggan</button>`;
+    return `<button class="back" data-back>← Kembali</button><h2>${esc(c.name)}</h2><p class="sub">${esc(c.addr||NONE)}</p>${contact(c,true)}
+    ${gs.length?`<div class="note">Belum lengkap: ${esc(gs.map(g=>g[1]).join(', '))}.</div>`:'<div class="note calm">Data pelanggan sudah lengkap.</div>'}
+    <div class="row" style="margin-top:10px"><span class="pill">${esc(c.seg)}${c.jab?' · '+esc(c.jab):''}</span>${c.kom.map(k=>`<span class="pill acc">${esc(k)}</span>`).join('')}${c.luas?`<span class="pill">${esc(c.luas)} ${esc(c.unit)}</span>`:''}</div>
+    <div class="gps ${c.pin?'on':''}"><i></i><span class="grow">${c.pin?'Titik tersimpan: '+c.pin.map(n=>n.toFixed(5)).join(', '):'Titik lokasi belum ada. Tersimpan otomatis pada check-in pertama.'}</span>${c.pin?`<a class="btn sm" style="text-decoration:none;display:grid;place-items:center" href="${groute(c.pin[0],c.pin[1])}" target="_blank" rel="noopener">Rute ↗</a>`:''}</div>
+    <button class="btn full" id="ceOpen">${gs.length?'Lengkapi data':'Ubah data'}</button>
+    <p class="sub" style="margin-top:8px">${c.n?`Di rekap Excel 2026: ${c.n}× kunjungan, terakhir ${esc(c.last)}.`:''}</p>
+    <h3>Kunjungan lewat aplikasi (${vs.length})</h3>${list(vs,'Belum ada.')}`}
+  const byQ=db.cust.filter(x=>(x.name+' '+x.addr).toLowerCase().includes(q.toLowerCase()));
+  const inc=byQ.filter(c=>gaps(c).length);
+  const hits=cf==='all'?byQ:cf==='gap'?inc:byQ.filter(c=>[...GAPS,PINF].find(g=>g[0]===cf)[2](c));
+  const fchips=[['all','Semua',byQ.length],['gap','Belum lengkap',inc.length],...[...GAPS,PINF].map(g=>[g[0],'Tanpa '+g[1],byQ.filter(g[2]).length])];
+  return `<h2>Pelanggan</h2><p class="sub">${db.cust.length?`${db.cust.length} pelanggan · ${db.cust.filter(c=>gaps(c).length).length} datanya belum lengkap.`:'Belum ada pelanggan. Pelanggan baru tersimpan otomatis saat check-in.'}</p>
+  <input class="search" id="cq2" placeholder="Cari nama atau desa…" value="${esc(q)}" aria-label="Cari pelanggan">
+  <div class="chips" style="margin-bottom:12px" role="group" aria-label="Saring pelanggan">${fchips.map(([k,l,n])=>`<button type="button" data-cf="${k}" aria-pressed="${cf===k}">${esc(l)} <span style="opacity:.7">${n}</span></button>`).join('')}</div>
+  <ul class="list">${hits.slice(0,40).map(c=>{const gs=gaps(c);return `<li><button class="item click" data-cust="${esc(c.id)}"><div class="row"><b class="grow">${esc(c.name)}</b>${c.n?`<span class="pill">${c.n}×</span>`:''}</div><span class="sub">${esc(c.seg)} · ${esc(c.addr||NONE)}</span><span class="sub">${nums(c).length?esc(fmtPh(nums(c)[0])):''}</span>${gs.length?`<div class="row">${gs.map(g=>`<span class="pill wait">Tanpa ${esc(g[1])}</span>`).join('')}</div>`:''}</button></li>`}).join('')||`<div class="empty">${db.cust.length?'Tidak ada pelanggan di saringan ini.':'Mulai dengan Check-in kunjungan, lalu pilih + Pelanggan baru.'}</div>`}</ul>
+  ${hits.length>40?`<p class="sub" style="margin-top:8px">${hits.length-40} lainnya. Persempit pencarian.</p>`:''}`;
+}
+function calc(){
+  return `<h2>Kalkulator Pupuk Pintar</h2><p class="sub">Alat bantu saat petani bertanya dosis pupuk. Hasilnya tidak masuk ke laporan.</p>
+  <a class="btn pri full" style="display:grid;place-items:center;text-decoration:none;margin-top:6px" href="${KAL}" target="_blank" rel="noopener">Buka kalkulator ↗</a>
+  <p class="sub" style="margin-top:8px">Di versi jadi, kalkulator terbuka langsung di dalam aplikasi ini dan tetap bisa dipakai tanpa sinyal.</p>
+  <h3>Isi kalkulator</h3>
+  <ul class="list"><li class="item"><b>Pupuk</b><span class="sub">Sawit, padi, jagung pakan, bawang merah, cabai, tomat. Kimia + organik, 100% kimia, atau 100% organik Nexbio.</span></li>
+  <li class="item"><b>Cek tanaman</b><span class="sub">Panduan gejala kekurangan hara. Fotonya butuh sinyal.</span></li>
+  <li class="item"><b>Pestisida</b><span class="sub">Dosis pestisida Nexbio.</span></li>
+  <li class="item"><b>Produk</b><span class="sub">Daftar produk dan kandungannya.</span></li></ul>`;
+}
+
+function login(){
+  return `<h2>Masuk</h2><p class="sub">Pakai username dan kata sandi dari supervisor.</p>
+  <form id="fLogin"><label for="lgU">Username</label><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false">
+  <label for="lgP">Kata sandi</label><input id="lgP" type="password" autocomplete="current-password">
+  <button class="btn pri full">Masuk</button></form>
+  <div class="note calm" style="margin-top:18px">Akun uji coba: ${db.acc.filter(a=>a.on).map(a=>`<b>${esc(a.u)}</b> (${esc(ROLES[a.role].toLowerCase())})`).join(', ')}. Kata sandi awal semuanya <b>sejati</b>.</div>`;
+}
+let accNew=false;
+function accounts(){
+  const row=a=>`<li class="item"><div class="row"><div class="av">${esc(ini(a.n))}</div><div class="grow"><b>${esc(a.n)}</b><div class="sub">@${esc(a.u)} · ${esc(ROLES[a.role])} · ${esc(a.area)}</div></div>${a.on?'<span class="pill ok">Aktif</span>':'<span class="pill no">Nonaktif</span>'}</div>
+   ${a.u===db.cur?'<span class="sub">Akun Anda</span>':`<div class="acts" style="margin-top:6px"><button class="btn sm" data-accpw="${esc(a.u)}">Reset sandi</button><button class="btn sm" data-accon="${esc(a.u)}">${a.on?'Nonaktifkan':'Aktifkan'}</button></div>`}</li>`;
+  return `<button class="back" data-back>← Kembali</button><h2>Kelola akun</h2><p class="sub">${db.acc.filter(a=>a.on).length} akun aktif. Satu orang satu akun.</p>
+  ${accNew?`<form id="fAcc" class="item" style="margin:12px 0"><b>Akun baru</b>
+   <label for="acN">Nama lengkap</label><input id="acN" placeholder="mis. Ibu Ainul">
+   <label for="acU">Username <small>(huruf kecil, tanpa spasi)</small></label><input id="acU" autocapitalize="none" spellcheck="false" placeholder="mis. ainul">
+   <div class="two"><div><label for="acR">Peran</label><select id="acR"><option value="sales">Marketing</option><option value="spv">Supervisor</option></select></div><div><label for="acA">Wilayah</label><input id="acA" value="Sulawesi Tengah"></div></div>
+   <p class="sub" style="margin:10px 0 0">Kata sandi awal: <b>sejati</b>. Minta yang bersangkutan menggantinya setelah masuk pertama kali.</p>
+   <div class="acts"><button type="button" class="btn" id="acCancel">Batal</button><button class="btn pri">Buat akun</button></div></form>`:`<button class="btn pri full" id="acOpen">+ Tambah akun</button>`}
+  <h3>Marketing</h3><ul class="list">${db.acc.filter(a=>a.role==='sales').map(row).join('')||'<div class="empty">Belum ada.</div>'}</ul>
+  <h3>Supervisor</h3><ul class="list">${db.acc.filter(a=>a.role==='spv').map(row).join('')}</ul>`;
+}
+const VIEWS={home,visit:visitTab,cust:custTab,calc};
+function render(){
+  if(!db)return;
+  const a=curAcc();$('.tabs').hidden=!a;$('#logout').hidden=!a;
+  if(!a){$('#scr').innerHTML=login();$('#who').textContent='Marketing Sejati';$('#av').textContent='MS';$('#whoRole').textContent='Silakan masuk';return}
+  role=a.role;
+  $('#scr').innerHTML=tab==='home'&&view?.k==='acc'?accounts():VIEWS[tab]();
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
+  $('#who').textContent=a.n;$('#av').textContent=ini(a.n);$('#whoRole').textContent=ROLES[a.role]+' · '+a.area;
+  const n=drafts().length;$('#bDraft').innerHTML=n?`<span class="badge">${n}</span>`:'';
+  const net=$('#net');net.textContent=online?'Online':'Offline';net.className='pill net '+(online?'ok':'wait');
+}
+const go=(t,v)=>{tab=t;view=v||null;q='';addSeg=null;cedit=false;render();$('#scr').scrollTop=0};
+$('#logout').onclick=()=>{db.cur=null;f=null;save();go('home');say('Anda sudah keluar.')};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+let rs=0;$('#reset').onclick=()=>{if(!rs){rs=1;$('#reset').textContent='Yakin? Klik lagi';setTimeout(()=>{rs=0;$('#reset').textContent='Kosongkan data'},4000);return}
+  rs=0;$('#reset').textContent='Kosongkan data';db={cust:[],visits:[],segX:[],segLahan:[],acc:db.acc,accVer:db.accVer,cur:db.cur};f=null;save();go('home');say('Data kunjungan dan pelanggan dikosongkan. Akun tetap ada.')};
+$('#net').onclick=()=>{online=!online;render();say(online?'Kembali online. Data tertunda terkirim.':'Mode offline: semua tetap bisa diisi.')};
+
+const val=id=>{const e=$('#'+id);return e?e.value.trim():undefined};
+function readForm(){
+  if(!f)return;
+  if(f.newc){['nName','nPh'].forEach(k=>{const x=val(k);if(x!==undefined)f[k]=x})}
+  if(!$('#fDet'))return;
+  document.querySelectorAll('[data-chips]').forEach(g=>{const on=[...g.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);f[g.dataset.chips]=g.dataset.multi==='1'?on:(on[0]||'')});
+  const m={desa:'dDesa',kec:'dKec',kab:'dKab',det:'dDet',jab:'dJab',luas:'dLuas',unit:'dUnit',fu:'dFu',fuNote:'dFuN',ket:'dKet'};for(const k in m){const x=val(m[k]);if(x!==undefined)f[k]=x}
+  if(!JABSEG.includes(f.seg))f.jab='';
+}
+function prefill(c){Object.assign(f,{desa:c.desa,kec:c.kec,kab:c.kab,det:c.det,seg:c.seg,jab:c.jab,kom:[...c.kom],luas:c.luas,unit:c.unit})}
+function addPhoto(canvas){if(!canvas)return say('Kamera tidak tersedia di browser ini.');if(!f.gps)return say('Tunggu lokasi didapat dulu, supaya watermark berisi koordinat.');readForm();f.photos.push(stamp(canvas,stampInfo(f)));render();say('Foto tersimpan dengan watermark lokasi.')}
+function commit(done){
+  readForm();
+  if(done){if(!f.kab||!f.kec||!f.desa)return say('Lengkapi kabupaten/kota, kecamatan, dan kelurahan/desa.');if(!f.seg)return say('Pilih segmen, atau "Tanpa keterangan".')}
+  const isNew=view.k==='form';const land=needLand(f.seg),kom=needKom(f.seg);if(!kom)f.kom=[];if(!land){f.luas='';f.unit=NONE}
+  if(done&&!f.done)f.done=new Date().toISOString();
+  const {newc,nName,nAddr,nPh,...rec}=f;
+  if(isNew)db.visits.unshift(rec);else{const i=db.visits.findIndex(x=>x.id===rec.id);db.visits[i]=rec}
+  const c=cust(rec.cust);Object.assign(c,{seg:rec.seg,jab:rec.jab,desa:rec.desa,kec:rec.kec,kab:rec.kab,det:rec.det});c.addr=addrOf(c);if(kom)c.kom=[...rec.kom];if(land)Object.assign(c,{luas:rec.luas,unit:rec.unit});if(!c.pin&&rec.gps)c.pin=[rec.gps.lat,rec.gps.lng];
+  f=null;save();go('visit');
+  say(done?'Laporan lengkap. Data pelanggan ikut diperbarui.':'Tersimpan. Lengkapi kapan saja, tanpa batas waktu.');
+}
+const scr=$('#scr');
+scr.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='goCi'){f={id:'v'+Date.now(),cust:null,who:me(),team:[me()],at:new Date().toISOString(),done:null,gps:null,dist:0,photos:[],seg:'',jab:'',kom:[],luas:'',unit:NONE,prod:[],minat:'',pesaing:'',fu:'',fuNote:'',ket:''};takeGps(f);go('visit',{k:'form'});return}
+  if(b.hasAttribute('data-back')){f=null;go(tab);return}
+  if(b.dataset.open){const v=db.visits.find(x=>x.id===b.dataset.open);f=JSON.parse(JSON.stringify(v));tab='visit';view={k:'v',id:v.id};render();scr.scrollTop=0;return}
+  if(b.id==='editV'){view.edit=true;render();return}
+  if(b.dataset.cust){view={k:'c',id:b.dataset.cust};cedit=false;render();scr.scrollTop=0;return}
+  if(b.dataset.cf){cf=b.dataset.cf;render();return}
+  if(b.id==='ceOpen'){cedit=true;render();scr.scrollTop=0;return}
+  if(b.id==='ceCancel'){cedit=false;render();return}
+  if(b.id==='ceSave'){const c=cust(view.id);const ph=($('#cePh').value||'').split('/').map(x=>x.replace(/\D/g,'')).filter(Boolean);
+    if(ph.some(n=>!validPh(n)))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');
+    Object.assign(c,{kab:$('#ceKab').value,kec:$('#ceKec').value.trim(),desa:$('#ceDesa').value.trim(),det:$('#ceDet').value.trim()});c.addr=addrOf(c);c.phone=ph.join(' / ');c.seg=$('#ceSeg').value;
+    c.kom=$('#ceKom').value.split(',').map(x=>x.trim()).filter(Boolean);c.luas=$('#ceLuas').value.trim();c.unit=$('#ceUnit').value;
+    if(!JABSEG.includes(c.seg))c.jab='';cedit=false;save();render();scr.scrollTop=0;
+    const left=gaps(c);say(left.length?'Tersimpan. Masih kosong: '+left.map(g=>g[1]).join(', ')+'.':'Data pelanggan sudah lengkap.');return}
+  if(b.dataset.pick!==undefined){readForm();f.cust=b.dataset.pick||null;f.newc=false;f.photos=[];q='';if(f.cust){prefill(cust(f.cust));calcDist(f);if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab)f.kab=g.kab}}render();return}
+  if(b.hasAttribute('data-newc')){f.newc=true;render();$('#nName')?.focus();return}
+  if(b.id==='addC'){readForm();if(!f.nName)return say('Isi nama pelanggan dulu.');const pn=(f.nPh||'').replace(/\D/g,'');if(pn&&!validPh(pn))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');const id='c'+Date.now();db.cust.unshift({id,name:f.nName,addr:'',desa:'',kec:'',kab:'',det:'',phone:(f.nPh||'').replace(/\D/g,''),seg:NONE,jab:'',kom:[],luas:'',unit:NONE,n:0,last:'',pin:null});f.cust=id;f.newc=false;prefill(cust(id));if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab)f.kab=g.kab}save();render();return}
+  if(b.id==='bGps'){readForm();takeGps(f);render();return}
+  if(b.id==='camDemo'){addPhoto(scene(f.photos.length));return}
+  if(b.id==='komAddB'){const x=val('komAdd');if(!x)return;readForm();if(!f.kom.includes(x))f.kom=f.kom.filter(k=>k!==NONE).concat(x);render();return}
+  if(b.dataset.ph!==undefined){const src=b.querySelector('img').src;$('#lbImg').src=src;$('#lb').showModal?.();return}
+  const g=b.closest('[data-chips]');
+  if(g){const multi=g.dataset.multi==='1',isNone=b.dataset.v===NONE,on=b.getAttribute('aria-pressed')==='true';
+    if(!multi||isNone)g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+    else g.querySelector(`[data-v="${NONE}"]`)?.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-pressed',String(multi?!on:true));
+    if(g.dataset.chips==='seg'){readForm();render()}
+    return}
+  if(b.id==='saveDraft'){commit(false);return}
+  if(b.id==='goAcc'){view={k:'acc'};accNew=false;render();scr.scrollTop=0;return}
+  if(b.id==='acOpen'){accNew=true;render();$('#acN').focus();return}
+  if(b.id==='acCancel'){accNew=false;render();return}
+  if(b.dataset.accon){const a=db.acc.find(x=>x.u===b.dataset.accon);a.on=!a.on;save();render();say(a.on?`${a.n} bisa masuk lagi.`:`${a.n} tidak bisa masuk lagi. Datanya tetap tersimpan.`);return}
+  if(b.dataset.accpw){const a=db.acc.find(x=>x.u===b.dataset.accpw);a.pw='sejati';save();say(`Kata sandi ${a.n} dikembalikan ke "sejati".`);return}
+  if(b.dataset.phsave){const n=($('#phIn')?.value||'').replace(/\D/g,'');if(!validPh(n))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');readForm();const c=cust(b.dataset.phsave);c.phone=n;save();render();say('Nomor HP disimpan ke data pelanggan.');return}
+  if(b.id==='segNew'){readForm();addSeg='';render();$('#segIn')?.focus();return}
+  if(b.id==='segCancel'){addSeg=null;render();return}
+  if(b.dataset.segpick){f.seg=b.dataset.segpick;addSeg=null;render();return}
+  if(b.id==='segAdd'){const t=($('#segIn')?.value||'').trim();if(!t)return say('Isi nama segmen dulu.');const ex1=segList().find(x=>norm(x)===norm(t));if(ex1){f.seg=ex1;addSeg=null;render();return say('Segmen itu sudah ada, langsung dipilih.')}db.segX=[...(db.segX||[]),t];if($('#segLand')?.checked)db.segLahan=[...(db.segLahan||[]),t];f.seg=t;addSeg=null;save();render();say('Segmen baru ditambahkan untuk semua marketing.');return}
+  if(b.id==='copyXl'||b.id==='toSheet'){
+    const rows=[['Tanggal','Nama/Toko','Marketing','Kelurahan/Desa','Kecamatan','Kabupaten/Kota','Detail Alamat','No. Telepon','Segmen/Kategori','Komoditi','Luas Lahan','Keterangan','Koordinat','Link Google Maps','Akurasi','Link Foto','Status']].concat(exRows().map(v=>{const c=cust(v.cust);return [new Date(v.at).toLocaleDateString('id-ID'),c.name,v.who,v.desa||c.desa||NONE,v.kec||c.kec||NONE,kabTxt(v.kab||c.kab)||NONE,v.det||c.det||'',nums(c).map(fmtPh).join(' / ')||NONE,v.seg?(v.seg+(v.jab?' ('+v.jab+')':'')):NONE,v.kom.join(', ')||NONE,v.luas?v.luas+' '+v.unit:NONE,v.ket||NONE,v.gps?v.gps.lat.toFixed(6)+', '+v.gps.lng.toFixed(6):NONE,v.gps?gmap(v.gps.lat,v.gps.lng):NONE,v.gps?'±'+v.gps.acc+' m':NONE,v.photos.length?v.photos.length+' foto (link Drive)':NONE,v.done?'Lengkap':'Belum lengkap']}));
+    if(b.id==='toSheet'){const t=new Date();ex.last={t:t.toLocaleString('id-ID',{...TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WITA',n:rows.length-1,tab:MON[t.getMonth()]};render();say('Simulasi: di aplikasi jadi, baris ini masuk ke Google Sheets kantor.');return}
+    navigator.clipboard.writeText(rows.map(r=>r.map(x=>String(x).replace(/\s+/g,' ')).join('\t')).join('\n')).then(()=>say('Tabel tersalin. Tempel di Google Sheets atau Excel.'),()=>say('Browser menolak menyalin.'));return}
+});
+scr.addEventListener('input',e=>{if(e.target.id==='segIn'){addSeg=e.target.value;readForm();const p=e.target.selectionStart;render();const n=$('#segIn');n.focus();n.setSelectionRange(p,p);return}if(e.target.id==='cq'||e.target.id==='cq2'){q=e.target.value;const id=e.target.id,p=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)}});
+scr.addEventListener('change',e=>{
+  if(e.target.id==='cam'&&e.target.files[0])fromFile(e.target.files[0],addPhoto);
+  if(e.target.id==='dUnit'||e.target.id==='dKab'||e.target.id==='dKec'){if(e.target.id==='dKab'){$('#dKec').value='';$('#dDesa').value=''}readForm();render()}
+  if(e.target.id==='ceKab'||e.target.id==='ceKec'){const o={kab:$('#ceKab').value,kec:e.target.id==='ceKab'?'':$('#ceKec').value};$('#cedlKec').innerHTML=kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('');$('#cedlDesa').innerHTML=desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('');if(e.target.id==='ceKab'){$('#ceKec').value='';$('#ceDesa').value=''}}
+  const exm={exF:'from',exT:'to',exW:'who',exR:'reg'};if(exm[e.target.id]){ex[exm[e.target.id]]=e.target.value;render()}
+  if(e.target.id==='exAuto'){ex.auto=e.target.checked;say(ex.auto?'Kirim otomatis aktif (simulasi).':'Kirim otomatis dimatikan.')}
+});
+scr.addEventListener('submit',e=>{e.preventDefault();
+  if(e.target.id==='fDet')commit(true);
+  if(e.target.id==='fLogin'){const u=$('#lgU').value.trim().toLowerCase(),pw=$('#lgP').value;const a=db.acc.find(x=>x.u===u);
+    if(!a||a.pw!==pw)return say('Username atau kata sandi salah.');if(!a.on)return say('Akun ini sedang nonaktif. Hubungi supervisor.');
+    db.cur=a.u;save();go('home');say('Selamat datang, '+a.n+'.')}
+  if(e.target.id==='fAcc'){const n=$('#acN').value.trim(),u=$('#acU').value.trim().toLowerCase();
+    if(n.length<3)return say('Isi nama lengkap.');if(!/^[a-z0-9._]{3,20}$/.test(u))return say('Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.');
+    if(db.acc.some(a=>a.u===u))return say('Username itu sudah dipakai.');
+    db.acc.push({u,n,role:$('#acR').value,area:$('#acA').value.trim()||'Sulawesi Tengah',pw:'sejati',on:true});accNew=false;save();render();say(`Akun ${u} dibuat. Kata sandi awal: sejati.`)}
+});
+scr.addEventListener('input',e=>{if(e.target.id==='acN'){const u=$('#acU');if(!u.dataset.touched)u.value=e.target.value.toLowerCase().replace(/^(pak|bu|ibu|bapak)\s+/,'').split(/\s+/)[0].replace(/[^a-z0-9._]/g,'')}if(e.target.id==='acU')e.target.dataset.touched=1});
+$('#lb').addEventListener('click',()=>$('#lb').close());
+
+function init(data){
+  const fresh={cust:(data.cust||[]).map((r,i)=>({id:'c'+i,name:r[0],addr:'',desa:r[10],kec:r[11],kab:r[12],det:r[13],phone:r[2],seg:r[3],jab:r[4],kom:r[5],luas:r[6],unit:r[7],n:r[8],last:r[9],pin:null})),visits:[]};
+  KOMALL=data.kom;WIL=data.wil||{};fresh.cust.forEach(c=>c.addr=addrOf(c));ADDR=data.addr;
+  $('#koms').innerHTML=KOMALL.map(k=>`<option value="${esc(k)}">`).join('');$('#addrs').innerHTML=ADDR.map(a=>`<option value="${esc(a)}">`).join('');
+  try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(!db){db={cust:[],visits:[],segX:[],segLahan:[]};save()}
+  if(!db.acc||db.accVer!==ACCVER){db.acc=JSON.parse(JSON.stringify(DEFACC));db.accVer=ACCVER;db.cur=null;save()}
+  render();
+}
+fetch('pelanggan.json').then(r=>r.json()).then(init).catch(()=>{$('#scr').innerHTML='<div class="empty">Data pelanggan gagal dimuat. Muat ulang halaman.</div>'});
+}
+</script>
+</body>
+</html>
