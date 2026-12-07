@@ -109,7 +109,7 @@ textarea{min-height:90px;resize:vertical}
 .map svg{display:block;width:100%;height:190px}.map .links{display:flex;gap:6px;flex-wrap:wrap;padding:8px;background:var(--card);border-top:1px solid var(--line)}.map .links a{flex:1;text-decoration:none;display:grid;place-items:center}
 .geo{display:flex;gap:10px;align-items:center;margin-top:8px;padding:10px 12px;border-radius:12px;background:#4c7f5a12;color:var(--ink)}.geo svg{color:var(--accInk);flex:none}.geo b{font-weight:600}
 button.add{font:inherit;font-size:13px;background:var(--card)}
-dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dialog::backdrop{background:#000c}dialog img{width:100%;height:auto;display:block;border-radius:10px}
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dialog::backdrop{background:#000c}dialog img{max-width:100%;max-height:92dvh;width:auto;height:auto;display:block;margin:auto;border-radius:10px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -147,6 +147,7 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NONE='Tanpa keterangan';
+const VERSI='7 Des 2026 · 11.50';
 let instEvt=null,isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const DEFACC=[{u:'ilham',n:'Ilham Nurdin',role:'sales',area:'Sulawesi Selatan & Sulawesi Barat',pw:'sejati',on:true},{u:'risal',n:'Risal',role:'sales',area:'Belum ditentukan',pw:'sejati',on:true},{u:'ambo',n:'Ambo Tuo',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'barlin',n:'Barlin',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'juang',n:'Juang Nasakti Rambe',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ainul',n:'Ibu Ainul Munir',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'try',n:'Bu Try',role:'spv',area:'Kantor',pw:'sejati',on:true}];
@@ -433,7 +434,7 @@ function home(){
   <div class="kpi"><div><b>${today.length}</b><span>kunjungan hari ini</span></div><div><b>${dr.length}</b><span>perlu dilengkapi</span></div><div><b>${db.cust.length}</b><span>pelanggan</span></div></div>
   <button class="btn pri full" id="goCi" style="margin-top:0">Check-in kunjungan</button>${installCard()}
   ${dr.length?`<div class="note calm">Ada ${dr.length} kunjungan yang belum dilengkapi. Tidak perlu terburu-buru.</div>`:''}
-  <h3>Kunjungan terakhir</h3>${list(mine().slice(0,4),'Belum ada kunjungan.')}`;
+  <h3>Kunjungan terakhir</h3>${list(mine().slice(0,4),'Belum ada kunjungan.')}<p class="sub" style="text-align:center;margin-top:24px">Versi ${VERSI}</p>`;
 }
 function visitTab(){
   if(view?.k==='form')return form();
@@ -539,7 +540,7 @@ function login(){
   <form id="fLogin"><label for="lgU">Username</label><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false">
   <label for="lgP">Kata sandi</label><div class="pwBox"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="pwEye" id="pwEye" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4 4l16 16" style="display:none"/></svg></button></div>
   <button class="btn pri full">Masuk</button></form>
-  <div class="note calm" style="margin-top:18px">Akun uji coba: ${db.acc.filter(a=>a.on).map(a=>`<b>${esc(a.u)}</b> (${esc(ROLES[a.role].toLowerCase())})`).join(', ')}. Kata sandi awal semuanya <b>sejati</b>.</div>`;
+  <div class="note calm" style="margin-top:18px">Akun uji coba: ${db.acc.filter(a=>a.on).map(a=>`<b>${esc(a.u)}</b> (${esc(ROLES[a.role].toLowerCase())})`).join(', ')}. Kata sandi awal semuanya <b>sejati</b>.</div><p class="sub" style="text-align:center;margin-top:18px">Versi ${VERSI}</p>`;
 }
 let accNew=false;
 function accounts(){
