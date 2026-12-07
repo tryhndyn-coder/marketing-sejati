@@ -124,7 +124,7 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
   </div>
 
   <div class="phone">
-    <div class="bar"><div class="av" id="av">MS</div><div><b id="who">Marketing Sejati</b><div class="sub" id="whoRole">Marketing · Sulawesi Tengah</div></div><button class="pill ok net" id="net" style="border:0;cursor:pointer;font:inherit;font-size:13px">Online</button><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div>
+    <div class="bar"><div class="av" id="av">MS</div><div><b id="who">Marketing Sejati</b><div class="sub" id="whoRole">Marketing</div></div><button class="pill ok net" id="net" style="border:0;cursor:pointer;font:inherit;font-size:13px">Online</button><button class="btn sm" id="logout" type="button" hidden>Keluar</button></div>
     <div class="scr" id="scr"></div>
     <nav class="tabs" aria-label="Menu aplikasi">
       <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
@@ -311,7 +311,7 @@ const PROVKAB={'Sulawesi Tengah':['Kota Palu','Sigi','Donggala','Parigi Moutong'
 'Gorontalo':['Kota Gorontalo','Boalemo','Bone Bolango','Gorontalo','Gorontalo Utara','Pohuwato']};
 const KAB=Object.values(PROVKAB).flat();
 const provOf=k=>Object.keys(PROVKAB).find(p=>PROVKAB[p].includes(k))||'';
-const normKab=k=>{k=String(k||'').trim().replace(/\s+/g,' ');if(!k)return '';const m=/^kota\s+/i.test(k)?'Kota '+k.replace(/^kota\s+/i,''):k.replace(/^(kab\.?|kabupaten)\s*/i,'');return KAB.find(x=>x.toLowerCase()===m.toLowerCase())||m};
+const normKab=k=>{k=String(k||'').trim().replace(/\s+/g,' ');if(!k)return '';const m=/^kota\s+/i.test(k)?'Kota '+k.replace(/^kota\s+/i,''):k.replace(/^(kabupaten|kab\.?)\s*/i,'');return KAB.find(x=>x.toLowerCase()===m.toLowerCase())||m};
 let WIL={};
 const kabTxt=k=>!k?'':k.startsWith('Kota')?k:'Kab. '+k;
 const geoFull=v=>!!(v.geo&&v.geo.kab&&v.geo.kec&&v.geo.desa&&!v.geoManual);
@@ -319,7 +319,7 @@ const addrOf=o=>[o.det,o.desa&&'Desa/Kel. '+o.desa,o.kec&&'Kec. '+o.kec,kabTxt(o
 const kecOpts=k=>Object.keys(WIL[k]||{}).sort();
 const desaOpts=(k,kc)=>((WIL[k]||{})[kc]||[]);
 function wilForm(o,pre){
-  return `<div class="two"><div><label for="${pre}Kab">Kabupaten/Kota</label><input id="${pre}Kab" list="${pre}dlKab" value="${esc(o.kab||'')}" placeholder="Ketik, mis. Gowa"><datalist id="${pre}dlKab">${KAB.map(k=>`<option value="${esc(k)}" label="${esc(kabTxt(k)+' · '+provOf(k))}">`).join('')}</datalist></div>
+  return `<div class="two"><div><label for="${pre}Kab">Kabupaten/Kota</label><input id="${pre}Kab" list="${pre}dlKab" value="${esc(o.kab||'')}" placeholder="Ketik, mis. Gowa atau Kutai Kartanegara"><datalist id="${pre}dlKab">${KAB.map(k=>`<option value="${esc(k)}" label="${esc(kabTxt(k)+' · '+provOf(k))}">`).join('')}</datalist></div>
   <div><label for="${pre}Kec">Kecamatan</label><input id="${pre}Kec" list="${pre}dlKec" value="${esc(o.kec||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlKec">${kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
   <label for="${pre}Desa">Kelurahan/Desa</label><input id="${pre}Desa" list="${pre}dlDesa" value="${esc(o.desa||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlDesa">${desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
   <label for="${pre}Det">Detail alamat <small>(opsional: jalan, dusun, patokan)</small></label><input id="${pre}Det" value="${esc(o.det||'')}">`;
@@ -516,13 +516,13 @@ function login(){
 }
 let accNew=false;
 function accounts(){
-  const row=a=>`<li class="item"><div class="row"><div class="av">${esc(ini(a.n))}</div><div class="grow"><b>${esc(a.n)}</b><div class="sub">@${esc(a.u)} · ${esc(ROLES[a.role])} · ${esc(a.area)}</div></div>${a.on?'<span class="pill ok">Aktif</span>':'<span class="pill no">Nonaktif</span>'}</div>
+  const row=a=>`<li class="item"><div class="row"><div class="av">${esc(ini(a.n))}</div><div class="grow"><b>${esc(a.n)}</b><div class="sub">@${esc(a.u)} · ${esc(ROLES[a.role])}</div></div>${a.on?'<span class="pill ok">Aktif</span>':'<span class="pill no">Nonaktif</span>'}</div>
    ${a.u===db.cur?'<span class="sub">Akun Anda</span>':`<div class="acts" style="margin-top:6px"><button class="btn sm" data-accpw="${esc(a.u)}">Reset sandi</button><button class="btn sm" data-accon="${esc(a.u)}">${a.on?'Nonaktifkan':'Aktifkan'}</button></div>`}</li>`;
   return `<button class="back" data-back>← Kembali</button><h2>Kelola akun</h2><p class="sub">${db.acc.filter(a=>a.on).length} akun aktif. Satu orang satu akun.</p>
   ${accNew?`<form id="fAcc" class="item" style="margin:12px 0"><b>Akun baru</b>
    <label for="acN">Nama lengkap</label><input id="acN" placeholder="mis. Ibu Ainul">
    <label for="acU">Username <small>(huruf kecil, tanpa spasi)</small></label><input id="acU" autocapitalize="none" spellcheck="false" placeholder="mis. ainul">
-   <div class="two"><div><label for="acR">Peran</label><select id="acR"><option value="sales">Marketing</option><option value="spv">Supervisor</option></select></div><div><label for="acA">Wilayah</label><input id="acA" value="Sulawesi Tengah"></div></div>
+   <label for="acR">Peran</label><select id="acR"><option value="sales">Marketing</option><option value="spv">Supervisor</option></select>
    <p class="sub" style="margin:10px 0 0">Kata sandi awal: <b>sejati</b>. Minta yang bersangkutan menggantinya setelah masuk pertama kali.</p>
    <div class="acts"><button type="button" class="btn" id="acCancel">Batal</button><button class="btn pri">Buat akun</button></div></form>`:`<button class="btn pri full" id="acOpen">+ Tambah akun</button>`}
   <h3>Marketing</h3><ul class="list">${db.acc.filter(a=>a.role==='sales').map(row).join('')||'<div class="empty">Belum ada.</div>'}</ul>
@@ -536,7 +536,7 @@ function render(){
   role=a.role;
   $('#scr').innerHTML=tab==='home'&&view?.k==='acc'?accounts():VIEWS[tab]();
   document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false'));
-  $('#who').textContent=a.n;$('#av').textContent=ini(a.n);$('#whoRole').textContent=ROLES[a.role]+' · '+a.area;
+  $('#who').textContent=a.n;$('#av').textContent=ini(a.n);$('#whoRole').textContent=ROLES[a.role];
   const n=drafts().length;$('#bDraft').innerHTML=n?`<span class="badge">${n}</span>`:'';
   const net=$('#net');net.textContent=online?'Online':'Offline';net.className='pill net '+(online?'ok':'wait');
 }
@@ -642,7 +642,7 @@ scr.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='fAcc'){const n=$('#acN').value.trim(),u=$('#acU').value.trim().toLowerCase();
     if(n.length<3)return say('Isi nama lengkap.');if(!/^[a-z0-9._]{3,20}$/.test(u))return say('Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.');
     if(db.acc.some(a=>a.u===u))return say('Username itu sudah dipakai.');
-    db.acc.push({u,n,role:$('#acR').value,area:$('#acA').value.trim()||'Sulawesi Tengah',pw:'sejati',on:true});accNew=false;save();render();say(`Akun ${u} dibuat. Kata sandi awal: sejati.`)}
+    db.acc.push({u,n,role:$('#acR').value,pw:'sejati',on:true});accNew=false;save();render();say(`Akun ${u} dibuat. Kata sandi awal: sejati.`)}
 });
 scr.addEventListener('input',e=>{if(e.target.id==='acN'){const u=$('#acU');if(!u.dataset.touched)u.value=e.target.value.toLowerCase().replace(/^(pak|bu|ibu|bapak)\s+/,'').split(/\s+/)[0].replace(/[^a-z0-9._]/g,'')}if(e.target.id==='acU')e.target.dataset.touched=1});
 $('#lb').addEventListener('click',()=>$('#lb').close());
