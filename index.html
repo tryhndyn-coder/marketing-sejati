@@ -81,6 +81,12 @@ textarea{min-height:90px;resize:vertical}
 .photos img,.photos .add{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
 .photos .add{display:grid;place-items:center;border-style:dashed;color:var(--mute);font-size:13px;text-align:center;cursor:pointer;position:relative;margin:0;font-weight:400}
 .pwBox{position:relative}.pwBox input{padding-right:52px}.pwEye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:10px}.pwEye[aria-pressed=true]{color:var(--accInk)}
+.camDlg{width:100vw;height:100dvh;max-width:none;max-height:none;background:#000;margin:0}.camWrap{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+#camV{width:100%;height:100%;object-fit:contain;background:#000}#camV.mir{transform:scaleX(-1)}
+.camTop,.camBot{position:absolute;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 16px;gap:10px}.camTop{top:0}.camBot{bottom:0;padding-bottom:max(22px,env(safe-area-inset-bottom))}
+.camB{background:#0009;color:#fff;border:1px solid #fff5;border-radius:999px;padding:10px 14px;font:inherit;font-size:14px;min-height:44px;min-width:120px;cursor:pointer}.camB[aria-pressed=true]{background:#4c7f5a;border-color:#a8d5ba}
+.shutter{width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#ffffff40;cursor:pointer}.shutter:active{background:#fff}
+[hidden]{display:none!important}
 .photos .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .note{border-left:3px solid var(--acc);background:#4c7f5a12;padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;margin:10px 0}
 .note.calm{border-color:var(--mute);background:var(--soft)}
@@ -130,6 +136,9 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
 
 </div>
 <div class="toast" id="toast" role="status"></div>
+<dialog id="camDlg" class="camDlg" aria-label="Kamera"><div class="camWrap"><video id="camV" playsinline muted autoplay></video>
+<div class="camTop"><button type="button" class="camB" id="camX">Tutup</button><button type="button" class="camB" id="camMir" aria-pressed="false">Cermin: mati</button></div>
+<div class="camBot"><button type="button" class="camB" id="camFlip" aria-label="Ganti kamera depan/belakang">Kamera depan</button><button type="button" class="shutter" id="camShot" aria-label="Ambil foto"></button><span style="width:120px"></span></div></div></dialog>
 <dialog id="lb" aria-label="Foto"><img id="lbImg" alt="Foto kunjungan ukuran penuh"></dialog>
 <datalist id="koms"></datalist><datalist id="addrs"></datalist>
 
@@ -227,7 +236,7 @@ async function sync(){
     v.sentPhotos=j.photos;v.dirty=false;v.syncedAt=j.receivedAt;save();
   }}catch(e){}finally{syncing=false;if(db&&curAcc())render()}
 }
-addEventListener('online',()=>{online=true;sync()});addEventListener('offline',()=>{online=false;render()});
+addEventListener('online',()=>{online=true;sync();if(f&&f.gps&&!f.geo&&!f.geoManual&&!(f.desa&&f.kec&&f.kab)){f.geoErr=false;geocode(f)}});addEventListener('offline',()=>{online=false;render()});
 setInterval(sync,60000);
 const syncPill=v=>v.dirty?'<span class="pill wait">Menunggu kirim</span>':v.syncedAt?'<span class="pill ok">Terkirim</span>':'';
 
@@ -274,7 +283,7 @@ function remote(){
 function calcDist(v){const c=v.cust&&cust(v.cust);v.dist=c&&c.pin&&v.gps?Math.round(Math.hypot((v.gps.lat-c.pin[0])*111e3,(v.gps.lng-c.pin[1])*111e3*Math.cos(v.gps.lat*Math.PI/180))):0}
 function takeGps(v){
   if(!navigator.geolocation){say('HP ini tidak mendukung GPS di browser.');return}
-  v.gps=null;v.geo=null;v.geoErr=false;v.gpsBusy=true;
+  v.gps=null;v.geo=null;v.geoErr=false;v.geoManual=false;v.gpsBusy=true;
   navigator.geolocation.getCurrentPosition(p=>{v.gpsBusy=false;v.gps={lat:p.coords.latitude,lng:p.coords.longitude,acc:Math.round(p.coords.accuracy)};calcDist(v);if(f===v){readForm();render()}geocode(v)},
     err=>{v.gpsBusy=false;if(f===v){readForm();render()}say(err.code===1?'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser.':'Lokasi belum didapat. Coba lagi di tempat terbuka.')},
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
@@ -297,6 +306,7 @@ function geocode(v){
 const KAB=['Kota Palu','Sigi','Donggala','Parigi Moutong','Poso','Morowali','Morowali Utara','Banggai','Banggai Kepulauan','Banggai Laut','Tojo Una-Una','Tolitoli','Buol','Pasangkayu'];
 let WIL={};
 const kabTxt=k=>!k?'':k.startsWith('Kota')?k:'Kab. '+k;
+const geoFull=v=>!!(v.geo&&v.geo.kab&&v.geo.kec&&v.geo.desa&&!v.geoManual);
 const addrOf=o=>[o.det,o.desa&&'Desa/Kel. '+o.desa,o.kec&&'Kec. '+o.kec,kabTxt(o.kab)].filter(Boolean).join(', ');
 const kecOpts=k=>Object.keys(WIL[k]||{}).sort();
 const desaOpts=(k,kc)=>((WIL[k]||{})[kc]||[]);
@@ -402,11 +412,11 @@ const chips=(name,opts,sel,multi)=>`<div class="chips" data-chips="${name}" data
 const photoStrip=v=>v.photos.map((p,i)=>`<button type="button" class="ph" data-ph="${i}" aria-label="Lihat foto ${i+1}"><img src="${esc(p)}" alt="Foto kunjungan ${i+1} dengan watermark lokasi"></button>`).join('');
 
 function form(){
-  const v=f;const c=v.cust?cust(v.cust):null;const isNew=view.k==='form';
+  const v=f;if(geoFull(v))Object.assign(v,{kab:v.geo.kab,kec:v.geo.kec,desa:v.geo.desa});const c=v.cust?cust(v.cust):null;const isNew=view.k==='form';
   const hits=q?db.cust.filter(x=>(x.name+' '+x.addr).toLowerCase().includes(q.toLowerCase())):db.cust;
   const komOpts=[...new Set([...KOM,...v.kom.filter(k=>k!==NONE)])].concat(NONE);
   return `<button class="back" data-back>← ${isNew?'Batal':'Kembali'}</button><h2>${isNew?'Check-in kunjungan':'Lengkapi laporan'}</h2>
-  <div class="gps ${v.gps?(v.dist>300?'far':'on'):''}"><i></i><span class="grow">${v.gps?`${v.gps.lat.toFixed(5)}, ${v.gps.lng.toFixed(5)} · ±${v.gps.acc} m${c&&c.pin?` · ${v.dist} m dari titik pelanggan`:''}`:(v.gpsBusy?'Mengambil lokasi… (bisa 5–20 detik)':'Lokasi belum didapat. Tekan Ulangi.')}${v.geoErr?'<br><span class="sub">Nama desa tidak terbaca otomatis. Isi manual di bawah.</span>':''}</span>${isNew?'<button type="button" class="btn sm" id="bGps">Ulangi</button>':''}</div>
+  <div class="gps ${v.gps?(v.dist>300?'far':'on'):''}"><i></i><span class="grow">${v.gps?`${v.gps.lat.toFixed(5)}, ${v.gps.lng.toFixed(5)} · ±${v.gps.acc} m${c&&c.pin?` · ${v.dist} m dari titik pelanggan`:''}`:(v.gpsBusy?'Mengambil lokasi… (bisa 5–20 detik)':'Lokasi belum didapat. Tekan Ulangi.')}</span>${isNew?'<button type="button" class="btn sm" id="bGps">Ulangi</button>':''}</div>
   ${geoLine(v.geo||(v.desa?{desa:v.desa,kec:v.kec,kab:v.kab}:null))}
   ${c?miniMap(v.gps,c.pin,v.dist):miniMap(v.gps,null,0)}
   ${v.dist>300?`<p class="sub" style="margin:6px 0 0">Lokasi agak jauh dari titik pelanggan. Tetap bisa disimpan, supervisor akan melihat tandanya.</p>`:''}
@@ -417,11 +427,13 @@ function form(){
    <ul class="list">${hits.slice(0,5).map(x=>`<li><button type="button" class="item click" data-pick="${esc(x.id)}"><div class="row"><b class="grow">${esc(x.name)}</b>${x.n?`<span class="pill">${x.n}×</span>`:''}</div><span class="sub">${esc(x.seg)} · ${esc(x.addr||NONE)}</span></button></li>`).join('')}
    <li><button type="button" class="item click" data-newc><b>+ Pelanggan baru</b><span class="sub">Titik lokasinya diambil dari check-in ini</span></button></li></ul>`}
   ${c?`<span class="lbl">Foto <small>(kamera aplikasi, watermark otomatis)</small></span>
-  <div class="photos">${photoStrip(v)}<label class="add">Kamera<input type="file" accept="image/*" capture="environment" id="cam" aria-label="Buka kamera"></label><button type="button" class="add" id="camDemo" hidden>Foto contoh</button></div>
+  <div class="photos">${photoStrip(v)}<button type="button" class="add" id="camBtn" aria-label="Buka kamera">Kamera</button><input type="file" accept="image/*" capture="environment" id="cam" hidden><button type="button" class="add" id="camDemo" hidden>Foto contoh</button></div>
   <form id="fDet">
   <p class="sub" style="margin:14px 0 0">Isian di bawah sudah terisi dari data pelanggan. Ubah hanya yang berbeda.</p>
-  ${v.geo?`<p class="sub" style="margin:10px 0 0">Kelurahan/desa, kecamatan, dan kabupaten terisi otomatis dari titik GPS (OpenStreetMap). Ubah kalau kurang tepat.</p>`:''}
-  ${wilForm(v,'d')}
+  ${geoFull(v)?`<span class="lbl">Lokasi kunjungan</span><div class="item"><div class="sub">Terisi otomatis dari titik check-in</div><div><b>Desa/Kel. ${esc(v.geo.desa)}</b></div><div>Kec. ${esc(v.geo.kec)}</div><div>${esc(kabTxt(v.geo.kab))}</div><button type="button" class="back" id="geoMan" style="display:block;margin-top:4px">Lokasi tidak sesuai? Isi manual</button></div>
+  <label for="dDet">Detail alamat <small>(opsional: jalan, dusun, patokan)</small></label><input id="dDet" value="${esc(v.det||'')}">`:
+  `${v.gps&&!v.geo&&!v.geoManual?`<p class="sub" style="margin:10px 0 0">${v.geoErr?(navigator.onLine?'Nama lokasi tidak terbaca dari peta, jadi diisi manual.':'Tidak ada jaringan, jadi lokasi diisi manual. Kalau sinyal kembali saat formulir masih terbuka, lokasi terisi otomatis.'):'Membaca nama lokasi dari titik check-in…'}</p>`:''}
+  ${wilForm(v,'d')}`}
   <span class="lbl">Segmen / kategori</span>${chips('seg',segList(v.seg),v.seg,false)}
   ${addSeg===null?`<button type="button" class="back" id="segNew" style="margin-top:4px">+ Tambah pilihan</button>`:`<div class="item" style="margin-top:8px"><label for="segIn" style="margin-top:0">Nama segmen baru</label><input id="segIn" value="${esc(addSeg)}" placeholder="mis. Penyuluh swasta"><label class="row" style="font-weight:400;gap:10px;cursor:pointer"><input type="checkbox" id="segLand" style="width:22px;min-height:22px"> Segmen ini punya kebun/lahan (tampilkan komoditi dan luas lahan)</label>${similar(addSeg).length?`<p class="sub" style="margin:8px 0 4px">Mirip dengan yang sudah ada, pilih ini saja?</p><div class="chips">${similar(addSeg).map(x=>`<button type="button" data-segpick="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<div class="acts"><button type="button" class="btn" id="segCancel">Batal</button><button type="button" class="btn pri" id="segAdd">Tambah</button></div></div>`}
   ${JABSEG.includes(v.seg)?`<label for="dJab">Jabatan <small>(mis. Kades, Ketua Gapoktan, Kabid)</small></label><input id="dJab" value="${esc(v.jab)}">`:''}
@@ -571,6 +583,8 @@ scr.addEventListener('click',e=>{if(e.target.closest('#instGo')&&instEvt){instEv
   if(b.id==='addC'){readForm();if(!f.nName)return say('Isi nama pelanggan dulu.');const pn=(f.nPh||'').replace(/\D/g,'');if(pn&&!validPh(pn))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');const id='c'+Date.now();db.cust.unshift({id,name:f.nName,addr:'',desa:'',kec:'',kab:'',det:'',phone:(f.nPh||'').replace(/\D/g,''),seg:NONE,jab:'',kom:[],luas:'',unit:NONE,n:0,last:'',pin:null});f.cust=id;f.newc=false;prefill(cust(id));if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab)f.kab=g.kab}save();render();return}
   if(b.id==='bGps'){readForm();takeGps(f);render();return}
   if(b.id==='camDemo'){addPhoto(scene(f.photos.length));return}
+  if(b.id==='camBtn'){camOpen();return}
+  if(b.id==='geoMan'){readForm();f.geoManual=true;render();return}
   if(b.id==='komAddB'){const x=val('komAdd');if(!x)return;readForm();if(!f.kom.includes(x))f.kom=f.kom.filter(k=>k!==NONE).concat(x);render();return}
   if(b.dataset.ph!==undefined){const src=b.querySelector('img').src;$('#lbImg').src=src;$('#lb').showModal?.();return}
   const g=b.closest('[data-chips]');
@@ -624,6 +638,33 @@ scr.addEventListener('submit',e=>{e.preventDefault();
 });
 scr.addEventListener('input',e=>{if(e.target.id==='acN'){const u=$('#acU');if(!u.dataset.touched)u.value=e.target.value.toLowerCase().replace(/^(pak|bu|ibu|bapak)\s+/,'').split(/\s+/)[0].replace(/[^a-z0-9._]/g,'')}if(e.target.id==='acU')e.target.dataset.touched=1});
 $('#lb').addEventListener('click',()=>$('#lb').close());
+/* ---- kamera di dalam aplikasi (pratinjau langsung, bisa cermin) ---- */
+let camStream=null,camFacing='environment',camMirror=false;
+const camStop=()=>{if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}};
+const camUI=()=>{$('#camV').classList.toggle('mir',camMirror);$('#camMir').setAttribute('aria-pressed',camMirror);$('#camMir').textContent='Cermin: '+(camMirror?'aktif':'mati');$('#camFlip').textContent=camFacing==='user'?'Kamera belakang':'Kamera depan'};
+async function camStart(){
+  camStop();
+  camStream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:camFacing},width:{ideal:1920},height:{ideal:1080}}});
+  $('#camV').srcObject=camStream;camUI();
+}
+async function camOpen(){
+  if(!f.gps)return say('Tunggu lokasi didapat dulu, supaya watermark berisi koordinat.');
+  if(!navigator.mediaDevices?.getUserMedia){$('#cam').click();return}
+  try{$('#camDlg').showModal();await camStart()}
+  catch(err){camStop();$('#camDlg').close();if(err&&err.name==='NotAllowedError')say('Izin kamera ditolak. Izinkan kamera untuk situs ini di pengaturan browser.');else $('#cam').click()}
+}
+function camShoot(){
+  const vd=$('#camV');if(!vd.videoWidth)return;
+  const sc=Math.min(1,1280/Math.max(vd.videoWidth,vd.videoHeight));const c=document.createElement('canvas');c.width=Math.round(vd.videoWidth*sc);c.height=Math.round(vd.videoHeight*sc);
+  const x=c.getContext('2d');if(camMirror){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(vd,0,0,c.width,c.height);x.setTransform(1,0,0,1,0,0);
+  $('#camDlg').close();addPhoto(c);
+}
+$('#camX').onclick=()=>$('#camDlg').close();
+$('#camDlg').addEventListener('close',camStop);
+$('#camShot').onclick=camShoot;
+$('#camMir').onclick=()=>{camMirror=!camMirror;camUI()};
+$('#camFlip').onclick=async()=>{camFacing=camFacing==='user'?'environment':'user';camMirror=camFacing==='user';try{await camStart()}catch{say('Kamera lain tidak tersedia.');camFacing=camFacing==='user'?'environment':'user';camMirror=camFacing==='user';try{await camStart()}catch{}}};
+
 
 function init(data){
   const fresh={cust:(data.cust||[]).map((r,i)=>({id:'c'+i,name:r[0],addr:'',desa:r[10],kec:r[11],kab:r[12],det:r[13],phone:r[2],seg:r[3],jab:r[4],kom:r[5],luas:r[6],unit:r[7],n:r[8],last:r[9],pin:null})),visits:[]};
