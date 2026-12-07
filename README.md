@@ -22,3 +22,6 @@ Situs statis tanpa build. Deploy: Vercel.
 - `manifest.webmanifest` dan `icons/` membuat aplikasi bisa dipasang ke layar utama.
 - `sw.js` menyimpan salinan aplikasi supaya tetap terbuka tanpa sinyal. Saat online selalu mengambil versi terbaru. Panggilan `/api` tidak pernah disimpan.
 - Android (Chrome): kartu "Pasang aplikasi" muncul di Beranda. iPhone: Safari → Bagikan → Tambahkan ke Layar Utama.
+
+## Data wilayah
+`wilayah-sulawesi.json` berisi provinsi → kabupaten/kota → kecamatan → desa/kelurahan se-Sulawesi, diolah dari [cahyadsn/wilayah](https://github.com/cahyadsn/wilayah) (MIT, sesuai Kepmendagri No 300.2.2-2138 Tahun 2025). Dipakai untuk isian lokasi (juga saat offline) dan untuk mencocokkan hasil OpenStreetMap.

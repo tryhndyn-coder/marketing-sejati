@@ -1,8 +1,8 @@
 // Service worker Marketing Sejati: aplikasi tetap terbuka saat sinyal hilang.
 // Online: selalu ambil versi terbaru dari server (network-first), lalu simpan salinannya.
 // Offline: pakai salinan terakhir. Panggilan /api dan situs luar tidak disimpan.
-const CACHE = 'ms-v9';
-const SHELL = ['/', '/index.html', '/pelanggan.json', '/manifest.webmanifest',
+const CACHE = 'ms-v10';
+const SHELL = ['/', '/index.html', '/pelanggan.json', '/wilayah-sulawesi.json', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/apple-touch-icon.png', '/icons/favicon-32.png'];
 
 self.addEventListener('install', e => {

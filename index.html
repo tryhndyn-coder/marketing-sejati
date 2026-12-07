@@ -64,6 +64,7 @@ label,.lbl{display:block;font-size:14px;font-weight:500;margin:14px 0 5px}
 .lbl small,label small{font-weight:400;color:var(--mute)}
 input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{min-height:90px;resize:vertical}
+.sugBox{position:relative}.sug{position:absolute;left:0;right:-100%;top:100%;z-index:5;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px #0003;display:grid;max-height:300px;overflow:auto}.sug:empty{display:none}.sugBox+.sugBox .sug{left:-100%;right:0}.sug button{display:grid;gap:2px;text-align:left;padding:10px 12px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;cursor:pointer}.sug button span{font-size:13px;color:var(--mute)}.sug button:hover{background:var(--soft)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .two label{margin-top:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
@@ -147,7 +148,7 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const NONE='Tanpa keterangan';
-const VERSI='7 Des 2026 · 11.50';
+const VERSI='7 Des 2026 · 12.30';
 let instEvt=null,isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const DEFACC=[{u:'ilham',n:'Ilham Nurdin',role:'sales',area:'Sulawesi Selatan & Sulawesi Barat',pw:'sejati',on:true},{u:'risal',n:'Risal',role:'sales',area:'Belum ditentukan',pw:'sejati',on:true},{u:'ambo',n:'Ambo Tuo',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'barlin',n:'Barlin',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'juang',n:'Juang Nasakti Rambe',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ainul',n:'Ibu Ainul Munir',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'try',n:'Bu Try',role:'spv',area:'Kantor',pw:'sejati',on:true}];
@@ -306,51 +307,88 @@ function takeGps(v){
     err=>{v.gpsBusy=false;if(f===v){readForm();render()}say(err.code===1?'Izin lokasi ditolak. Izinkan akses lokasi untuk situs ini di pengaturan browser.':'Lokasi belum didapat. Coba lagi di tempat terbuka.')},
     {enableHighAccuracy:true,timeout:20000,maximumAge:0});
 }
+/* Cocokkan alamat OpenStreetMap dengan data wilayah resmi. OSM sering tidak lengkap
+   (mis. desa kosong, atau "Dusun 1" sebagai hamlet), jadi yang cocok dipakai, sisanya diturunkan dari data resmi. */
+function geoMatch(a){
+  const strip=(x,re)=>String(x||'').replace(re,'').trim();
+  const prov=Object.keys(WILS).find(p=>nk(p)===nk(a.state));
+  if(!prov){let kab=a.county||a.regency||a.city||a.region||'';kab=/^kota\s/i.test(kab)?kab:strip(kab,/^kabupaten\s+/i);
+    return {prov:LAIN,kab,kec:strip(a.city_district||a.district||a.subdistrict||a.municipality,/^kecamatan\s+/i),desa:strip(a.village||a.suburb||a.quarter||a.neighbourhood,/^(desa|kelurahan)\s+/i)}}
+  const K=WILS[prov],kabs=Object.keys(K);
+  const fit=(list,x)=>{const key=nk(x);if(!key)return null;return list.find(n=>nk(n)===key)||(()=>{const c=list.filter(n=>nk(n).includes(key)||key.includes(nk(n)));return c.length===1?c[0]:null})()};
+  let kab=null;
+  for(const [x,city] of [[a.city,1],[a.county,0],[a.regency,0],[a.region,0],[a.state_district,0]]){if(!x)continue;const key=nk(x);
+    kab=kabs.find(k=>nk(k)===key&&k.startsWith('Kota')===!!city)||kabs.find(k=>nk(k)===key);if(kab)break}
+  const kecC=[a.municipality,a.city_district,a.district,a.subdistrict,a.town];
+  const desaC=[a.village,a.suburb,a.quarter,a.neighbourhood,a.city_block];
+  let kec=null,desa=null;
+  const findKec=k=>{for(const x of kecC){const r=fit(Object.keys(K[k]),x);if(r)return r}return null};
+  if(kab)kec=findKec(kab);else for(const k of kabs){kec=findKec(k);if(kec){kab=k;break}}
+  const findDesa=(k,kc)=>{for(const x of desaC){const r=fit(K[k][kc],x);if(r)return r}return null};
+  if(kab&&kec)desa=findDesa(kab,kec);
+  if(kab&&!desa){for(const kc of Object.keys(K[kab])){desa=findDesa(kab,kc);if(desa){kec=kc;break}}}
+  return {prov,kab:kab||'',kec:kec||'',desa:desa||''};
+}
 function geocode(v){
   if(!navigator.onLine){v.geoErr=true;if(f===v){readForm();render()}return}
-  const strip=(x,re)=>String(x||'').replace(re,'').trim();
   fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${v.gps.lat}&lon=${v.gps.lng}&zoom=18&addressdetails=1&accept-language=id`).then(r=>r.json()).then(j=>{
-    const a=j.address||{};
-    let kab=a.county||a.regency||a.city||a.state_district||'';kab=/^kota\s/i.test(kab)?kab:strip(kab,/^kabupaten\s+/i);
-    const kec=strip(a.city_district||a.district||a.subdistrict||a.municipality,/^kecamatan\s+/i);
-    const desa=strip(a.village||a.suburb||a.hamlet||a.quarter||a.neighbourhood,/^(desa|kelurahan)\s+/i);
-    if(!kab&&!kec&&!desa)throw 0;
-    v.geo={desa,kec,kab,src:'OpenStreetMap'};
-    if(f===v){readForm();if(desa)v.desa=desa;if(kec)v.kec=kec;if(kab){v.kab=kab;v.prov=''}render()}
+    const g=geoMatch(j.address||{});
+    if(!g.kab&&!g.kec&&!g.desa)throw 0;
+    v.geo={...g,src:'OpenStreetMap'};
+    if(f===v){readForm();Object.assign(v,{prov:g.prov,kab:g.kab||v.kab,kec:g.kec||v.kec,desa:g.desa||v.desa});render()}
   }).catch(()=>{v.geoErr=true;if(f===v){readForm();render()}});
 }
 
 /* ---- wilayah administratif ---- */
-const PROVKAB={'Sulawesi Tengah':['Kota Palu','Sigi','Donggala','Parigi Moutong','Poso','Morowali','Morowali Utara','Banggai','Banggai Kepulauan','Banggai Laut','Tojo Una-Una','Tolitoli','Buol'],
-'Sulawesi Selatan':['Kota Makassar','Kota Palopo','Kota Parepare','Bantaeng','Barru','Bone','Bulukumba','Enrekang','Gowa','Jeneponto','Kepulauan Selayar','Luwu','Luwu Timur','Luwu Utara','Maros','Pangkajene dan Kepulauan','Pinrang','Sidenreng Rappang','Sinjai','Soppeng','Takalar','Tana Toraja','Toraja Utara','Wajo'],
-'Sulawesi Barat':['Majene','Mamasa','Mamuju','Mamuju Tengah','Pasangkayu','Polewali Mandar'],
-'Sulawesi Tenggara':['Kota Kendari','Kota Baubau','Bombana','Buton','Buton Selatan','Buton Tengah','Buton Utara','Kolaka','Kolaka Timur','Kolaka Utara','Konawe','Konawe Kepulauan','Konawe Selatan','Konawe Utara','Muna','Muna Barat','Wakatobi'],
-'Sulawesi Utara':['Kota Manado','Kota Bitung','Kota Kotamobagu','Kota Tomohon','Bolaang Mongondow','Bolaang Mongondow Selatan','Bolaang Mongondow Timur','Bolaang Mongondow Utara','Kepulauan Sangihe','Kepulauan Siau Tagulandang Biaro','Kepulauan Talaud','Minahasa','Minahasa Selatan','Minahasa Tenggara','Minahasa Utara'],
-'Gorontalo':['Kota Gorontalo','Boalemo','Bone Bolango','Gorontalo','Gorontalo Utara','Pohuwato']};
-const KAB=Object.values(PROVKAB).flat();
+/* Data wilayah resmi (Kepmendagri 2025) se-Sulawesi: wilayah-sulawesi.json {prov:{kab:{kec:[desa]}}} */
+let WILS={},PROVKAB={},KAB=[],DESAIDX=[],KECIDX=[];
+const nk=x=>String(x||'').toLowerCase().replace(/^(kabupaten|kab\.?|kota|kecamatan|kec\.?|desa|kelurahan|kel\.?)\s+/,'').replace(/[^a-z0-9]/g,'');
+function initWil(w){WILS=w||{};PROVKAB={};KAB=[];DESAIDX=[];KECIDX=[];
+  for(const p in WILS){PROVKAB[p]=Object.keys(WILS[p]).sort((a,b)=>(b.startsWith('Kota')-a.startsWith('Kota'))||a.localeCompare(b));KAB.push(...PROVKAB[p]);
+    for(const k in WILS[p])for(const kc in WILS[p][k]){KECIDX.push([kc,k,p,nk(kc)]);for(const d of WILS[p][k][kc])DESAIDX.push([d,kc,k,p,nk(d)])}}}
 const provOf=k=>Object.keys(PROVKAB).find(p=>PROVKAB[p].includes(k))||'';
-const normKab=k=>{k=String(k||'').trim().replace(/\s+/g,' ');if(!k)return '';const m=/^kota\s+/i.test(k)?'Kota '+k.replace(/^kota\s+/i,''):k.replace(/^(kabupaten|kab\.?)\s*/i,'');return KAB.find(x=>x.toLowerCase()===m.toLowerCase())||m};
+const normKab=k=>{k=String(k||'').trim().replace(/\s+/g,' ');if(!k)return '';const city=/^kota\s/i.test(k),key=nk(k);
+  return KAB.find(x=>nk(x)===key&&x.startsWith('Kota')===city)||KAB.find(x=>nk(x)===key)||k};
 let WIL={};
 const kabTxt=k=>!k?'':k.startsWith('Kota')?k:'Kab. '+k;
 const geoFull=v=>!!(v.geo&&v.geo.kab&&v.geo.kec&&v.geo.desa&&!v.geoManual);
 const addrOf=o=>[o.det,o.desa&&'Desa/Kel. '+o.desa,o.kec&&'Kec. '+o.kec,kabTxt(o.kab)].filter(Boolean).join(', ');
-const kecOpts=k=>Object.keys(WIL[k]||{}).sort();
-const desaOpts=(k,kc)=>((WIL[k]||{})[kc]||[]);
-const LAIN='Lainnya (luar Sulawesi)';
-const provSel=o=>o.prov||provOf(o.kab)||(o.kab?LAIN:'');
-function kabField(pre,prov,kab){
-  if(prov===LAIN)return `<input id="${pre}Kab" value="${esc(kab||'')}" placeholder="Ketik nama kabupaten/kota">`;
-  if(!prov)return `<select id="${pre}Kab" disabled><option value="">Pilih provinsi dulu</option></select>`;
-  const ks=PROVKAB[prov]||[];
-  return `<select id="${pre}Kab"><option value="">Pilih…</option>${[...ks,...(kab&&!ks.includes(kab)?[kab]:[])].map(k=>`<option value="${esc(k)}" ${k===kab?'selected':''}>${esc(kabTxt(k))}</option>`).join('')}</select>`;
-}
+const LAIN='Luar Sulawesi';
+const kabSel=(pre,o)=>o.prov===LAIN||(o.kab&&!provOf(o.kab))
+  ?`<input id="${pre}Kab" value="${esc(o.kab||'')}" placeholder="Ketik nama kabupaten/kota" data-lain="1">`
+  :`<select id="${pre}Kab"><option value="">Pilih…</option>${Object.keys(PROVKAB).map(p=>`<optgroup label="${esc(p)}">${PROVKAB[p].map(k=>`<option value="${esc(k)}" ${k===o.kab?'selected':''}>${esc(kabTxt(k))}</option>`).join('')}</optgroup>`).join('')}<option value="__lain">Lainnya (luar Sulawesi)…</option></select>`;
+const provTxt=o=>o.prov===LAIN||(o.kab&&!provOf(o.kab))?LAIN:provOf(o.kab);
 function wilForm(o,pre){
-  const pv=provSel(o);
-  return `<div class="two"><div><label for="${pre}Prov">Provinsi</label><select id="${pre}Prov"><option value="">Pilih…</option>${[...Object.keys(PROVKAB),LAIN].map(p=>`<option ${p===pv?'selected':''}>${esc(p)}</option>`).join('')}</select></div>
-  <div><label for="${pre}Kab">Kabupaten/Kota</label><div id="${pre}KabBox">${kabField(pre,pv,o.kab)}</div></div></div>
-  <div class="two">  <div><label for="${pre}Kec">Kecamatan</label><input id="${pre}Kec" list="${pre}dlKec" value="${esc(o.kec||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlKec">${kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
-  <div><label for="${pre}Desa">Kelurahan/Desa</label><input id="${pre}Desa" list="${pre}dlDesa" value="${esc(o.desa||'')}" placeholder="Pilih atau ketik"><datalist id="${pre}dlDesa">${desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div></div>
+  return `<div class="two"><div class="sugBox"><label for="${pre}Desa">Kelurahan/Desa</label><input id="${pre}Desa" value="${esc(o.desa||'')}" placeholder="Ketik nama desa" autocomplete="off" data-wil="desa"><div class="sug" id="${pre}DesaSug"></div></div>
+  <div class="sugBox"><label for="${pre}Kec">Kecamatan</label><input id="${pre}Kec" value="${esc(o.kec||'')}" placeholder="Terisi otomatis" autocomplete="off" data-wil="kec"><div class="sug" id="${pre}KecSug"></div></div></div>
+  <div class="two"><div><label for="${pre}Kab">Kabupaten/Kota</label><div id="${pre}KabBox">${kabSel(pre,o)}</div></div>
+  <div><label for="${pre}Prov">Provinsi</label><input id="${pre}Prov" value="${esc(provTxt(o))}" placeholder="Terisi otomatis" readonly tabindex="-1" style="background:var(--soft)"></div></div>
+  <p class="sub" style="margin:6px 0 0">Cukup ketik nama desa lalu pilih. Kecamatan, kabupaten/kota, dan provinsi ikut terisi.</p>
   <label for="${pre}Det">Detail alamat <small>(opsional: jalan, dusun, patokan)</small></label><input id="${pre}Det" value="${esc(o.det||'')}">`;
+}
+/* cari desa/kecamatan dari data resmi; yang sewilayah dengan isian sekarang tampil lebih dulu */
+function wilSearch(kind,q,ctx){
+  const key=nk(q);if(key.length<2)return [];
+  const src=kind==='desa'?DESAIDX:KECIDX,ki=kind==='desa'?4:3;const hits=[];
+  for(const r of src){const n=r[ki];if(!n.includes(key))continue;let sc=n===key?0:n.startsWith(key)?1:2;
+    if(kind==='desa'){if(ctx.kec&&r[1]===ctx.kec)sc-=3;else if(ctx.kab&&r[2]===ctx.kab)sc-=2}else if(ctx.kab&&r[1]===ctx.kab)sc-=2;
+    hits.push([sc,r]);if(hits.length>400)break}
+  return hits.sort((a,b)=>a[0]-b[0]).slice(0,8).map(h=>h[1]);
+}
+function wilSug(inp){
+  const pre=inp.id.replace(/(Desa|Kec)$/,''),kind=inp.dataset.wil,box=$('#'+inp.id+'Sug');if(!box)return;
+  const ctx={kab:($('#'+pre+'Kab')||{}).value,kec:kind==='desa'?$('#'+pre+'Kec').value:''};
+  const pv=provOf(ctx.kab),all=!nk(inp.value)&&pv;
+  const rs=all?(kind==='desa'?((WILS[pv][ctx.kab]||{})[ctx.kec]||[]).map(d=>[d,ctx.kec,ctx.kab,pv]):Object.keys(WILS[pv][ctx.kab]||{}).map(k=>[k,ctx.kab,pv])):wilSearch(kind,inp.value,ctx);
+  box.innerHTML=rs.map(r=>kind==='desa'
+    ?`<button type="button" data-wsel="${esc(JSON.stringify({pre,desa:r[0],kec:r[1],kab:r[2],prov:r[3]}))}"><b>${esc(r[0])}</b><span>Kec. ${esc(r[1])} · ${esc(kabTxt(r[2]))} · ${esc(r[3])}</span></button>`
+    :`<button type="button" data-wsel="${esc(JSON.stringify({pre,kec:r[0],kab:r[1],prov:r[2]}))}"><b>${esc(r[0])}</b><span>${esc(kabTxt(r[1]))} · ${esc(r[2])}</span></button>`).join('');
+}
+function wilApply(o){
+  const pre=o.pre;if(o.desa!==undefined)$('#'+pre+'Desa').value=o.desa;
+  $('#'+pre+'Kec').value=o.kec;$('#'+pre+'KabBox').innerHTML=kabSel(pre,{kab:o.kab,prov:o.prov});$('#'+pre+'Prov').value=o.prov;
+  $('#'+pre+'DesaSug').innerHTML='';$('#'+pre+'KecSug').innerHTML='';
+  if(pre==='d'){readForm();render()}
 }
 
 /* ---- peta titik ---- */
@@ -466,9 +504,9 @@ function form(){
   <div class="photos">${photoStrip(v)}<button type="button" class="add" id="camBtn" aria-label="Buka kamera">Kamera</button><input type="file" accept="image/*" capture="user" id="cam" hidden><button type="button" class="add" id="camDemo" hidden>Foto contoh</button></div>
   <form id="fDet">
   <p class="sub" style="margin:14px 0 0">Isian di bawah sudah terisi dari data pelanggan. Ubah hanya yang berbeda.</p>
-  ${geoFull(v)?`<span class="lbl">Lokasi kunjungan</span><div class="item"><div class="sub">Terisi otomatis dari titik check-in</div><div><b>Desa/Kel. ${esc(v.geo.desa)}</b></div><div>Kec. ${esc(v.geo.kec)}</div><div>${esc(kabTxt(v.geo.kab))}</div><button type="button" class="back" id="geoMan" style="display:block;margin-top:4px">Lokasi tidak sesuai? Isi manual</button></div>
+  ${geoFull(v)?`<span class="lbl">Lokasi kunjungan</span><div class="item"><div class="sub">Terisi otomatis dari titik check-in</div><div><b>Desa/Kel. ${esc(v.geo.desa)}</b></div><div>Kec. ${esc(v.geo.kec)}</div><div>${esc(kabTxt(v.geo.kab))}</div><div>${esc(v.geo.prov||'')}</div><button type="button" class="back" id="geoMan" style="display:block;margin-top:4px">Lokasi tidak sesuai? Isi manual</button></div>
   <label for="dDet">Detail alamat <small>(opsional: jalan, dusun, patokan)</small></label><input id="dDet" value="${esc(v.det||'')}">`:
-  `${v.gps&&!v.geo&&!v.geoManual?`<p class="sub" style="margin:10px 0 0">${v.geoErr?(navigator.onLine?'Nama lokasi tidak terbaca dari peta, jadi diisi manual.':'Tidak ada jaringan, jadi lokasi diisi manual. Kalau sinyal kembali saat formulir masih terbuka, lokasi terisi otomatis.'):'Membaca nama lokasi dari titik check-in…'}</p>`:''}
+  `${v.geo&&!v.geoManual?`<p class="sub" style="margin:10px 0 0">Sebagian lokasi terbaca dari titik check-in. Lengkapi yang masih kosong.</p>`:''}${v.gps&&!v.geo&&!v.geoManual?`<p class="sub" style="margin:10px 0 0">${v.geoErr?(navigator.onLine?'Nama lokasi tidak terbaca dari peta, jadi diisi manual.':'Tidak ada jaringan, jadi lokasi diisi manual. Kalau sinyal kembali saat formulir masih terbuka, lokasi terisi otomatis.'):'Membaca nama lokasi dari titik check-in…'}</p>`:''}
   ${wilForm(v,'d')}`}
   <span class="lbl">Segmen / kategori</span>${chips('seg',segList(v.seg),v.seg,false)}
   ${addSeg===null?`<button type="button" class="back" id="segNew" style="margin-top:4px">+ Tambah pilihan</button>`:`<div class="item" style="margin-top:8px"><label for="segIn" style="margin-top:0">Nama segmen baru</label><input id="segIn" value="${esc(addSeg)}" placeholder="mis. Penyuluh swasta"><label class="row" style="font-weight:400;gap:10px;cursor:pointer"><input type="checkbox" id="segLand" style="width:22px;min-height:22px"> Segmen ini punya kebun/lahan (tampilkan komoditi dan luas lahan)</label>${similar(addSeg).length?`<p class="sub" style="margin:8px 0 4px">Mirip dengan yang sudah ada, pilih ini saja?</p><div class="chips">${similar(addSeg).map(x=>`<button type="button" data-segpick="${esc(x)}">${esc(x)}</button>`).join('')}</div>`:''}<div class="acts"><button type="button" class="btn" id="segCancel">Batal</button><button type="button" class="btn pri" id="segAdd">Tambah</button></div></div>`}
@@ -581,7 +619,7 @@ function readForm(){
   if(f.newc){['nName','nPh'].forEach(k=>{const x=val(k);if(x!==undefined)f[k]=x})}
   if(!$('#fDet'))return;
   document.querySelectorAll('[data-chips]').forEach(g=>{const on=[...g.querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.v);f[g.dataset.chips]=g.dataset.multi==='1'?on:(on[0]||'')});
-  const m={prov:'dProv',desa:'dDesa',kec:'dKec',kab:'dKab',det:'dDet',jab:'dJab',luas:'dLuas',unit:'dUnit',fu:'dFu',fuNote:'dFuN',ket:'dKet'};for(const k in m){const x=val(m[k]);if(x!==undefined)f[k]=x}if(f.kab)f.kab=normKab(f.kab);
+  const m={desa:'dDesa',kec:'dKec',kab:'dKab',det:'dDet',jab:'dJab',luas:'dLuas',unit:'dUnit',fu:'dFu',fuNote:'dFuN',ket:'dKet'};for(const k in m){const x=val(m[k]);if(x!==undefined)f[k]=x}if(f.kab)f.kab=normKab(f.kab);if($('#dKab'))f.prov=$('#dKab').dataset.lain?LAIN:provOf(f.kab);
   if(!JABSEG.includes(f.seg))f.jab='';
 }
 function prefill(c){Object.assign(f,{prov:c.prov||'',desa:c.desa,kec:c.kec,kab:c.kab,det:c.det,seg:c.seg,jab:c.jab,kom:[...c.kom],luas:c.luas,unit:c.unit})}
@@ -610,16 +648,17 @@ scr.addEventListener('click',e=>{if(e.target.closest('#instGo')&&instEvt){instEv
   if(b.id==='ceCancel'){cedit=false;render();return}
   if(b.id==='ceSave'){const c=cust(view.id);const ph=($('#cePh').value||'').split('/').map(x=>x.replace(/\D/g,'')).filter(Boolean);
     if(ph.some(n=>!validPh(n)))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');
-    Object.assign(c,{prov:$('#ceProv').value,kab:normKab($('#ceKab').value),kec:$('#ceKec').value.trim(),desa:$('#ceDesa').value.trim(),det:$('#ceDet').value.trim()});c.addr=addrOf(c);c.phone=ph.join(' / ');c.seg=$('#ceSeg').value;
+    Object.assign(c,{prov:$('#ceKab').dataset.lain?LAIN:provOf(normKab($('#ceKab').value)),kab:normKab($('#ceKab').value),kec:$('#ceKec').value.trim(),desa:$('#ceDesa').value.trim(),det:$('#ceDet').value.trim()});c.addr=addrOf(c);c.phone=ph.join(' / ');c.seg=$('#ceSeg').value;
     c.kom=$('#ceKom').value.split(',').map(x=>x.trim()).filter(Boolean);c.luas=$('#ceLuas').value.trim();c.unit=$('#ceUnit').value;
     if(!JABSEG.includes(c.seg))c.jab='';cedit=false;save();render();scr.scrollTop=0;
     const left=gaps(c);say(left.length?'Tersimpan. Masih kosong: '+left.map(g=>g[1]).join(', ')+'.':'Data pelanggan sudah lengkap.');return}
-  if(b.dataset.pick!==undefined){readForm();f.cust=b.dataset.pick||null;f.newc=false;f.photos=[];q='';if(f.cust){prefill(cust(f.cust));calcDist(f);if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab){f.kab=g.kab;f.prov=''}}}render();return}
+  if(b.dataset.pick!==undefined){readForm();f.cust=b.dataset.pick||null;f.newc=false;f.photos=[];q='';if(f.cust){prefill(cust(f.cust));calcDist(f);if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab){f.kab=g.kab;f.prov=g.prov}}}render();return}
   if(b.hasAttribute('data-newc')){f.newc=true;render();$('#nName')?.focus();return}
-  if(b.id==='addC'){readForm();if(!f.nName)return say('Isi nama pelanggan dulu.');const pn=(f.nPh||'').replace(/\D/g,'');if(pn&&!validPh(pn))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');const id='c'+Date.now();db.cust.unshift({id,name:f.nName,addr:'',desa:'',kec:'',kab:'',det:'',phone:(f.nPh||'').replace(/\D/g,''),seg:NONE,jab:'',kom:[],luas:'',unit:NONE,n:0,last:'',pin:null});f.cust=id;f.newc=false;prefill(cust(id));if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab){f.kab=g.kab;f.prov=''}}save();render();return}
+  if(b.id==='addC'){readForm();if(!f.nName)return say('Isi nama pelanggan dulu.');const pn=(f.nPh||'').replace(/\D/g,'');if(pn&&!validPh(pn))return say('Nomor HP tidak valid. Contoh: 0812 3456 7890.');const id='c'+Date.now();db.cust.unshift({id,name:f.nName,addr:'',desa:'',kec:'',kab:'',det:'',phone:(f.nPh||'').replace(/\D/g,''),seg:NONE,jab:'',kom:[],luas:'',unit:NONE,n:0,last:'',pin:null});f.cust=id;f.newc=false;prefill(cust(id));if(f.geo){const g=f.geo;if(g.desa)f.desa=g.desa;if(g.kec)f.kec=g.kec;if(g.kab){f.kab=g.kab;f.prov=g.prov}}save();render();return}
   if(b.id==='bGps'){readForm();takeGps(f);render();return}
   if(b.id==='camDemo'){addPhoto(scene(f.photos.length));return}
   if(b.id==='camBtn'){camOpen();return}
+  if(b.dataset.wsel){wilApply(JSON.parse(b.dataset.wsel));return}
   if(b.id==='geoMan'){readForm();f.geoManual=true;render();return}
   if(b.id==='komAddB'){const x=val('komAdd');if(!x)return;readForm();if(!f.kom.includes(x))f.kom=f.kom.filter(k=>k!==NONE).concat(x);render();return}
   if(b.dataset.ph!==undefined){const src=b.querySelector('img').src;$('#lbImg').src=src;$('#lb').showModal?.();return}
@@ -652,12 +691,17 @@ scr.addEventListener('click',e=>{if(e.target.closest('#instGo')&&instEvt){instEv
     if(b.id==='toSheet'){const t=new Date();ex.last={t:t.toLocaleString('id-ID',{...TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+' WITA',n:rows.length-1,tab:MON[t.getMonth()]};render();say('Simulasi: di aplikasi jadi, baris ini masuk ke Google Sheets kantor.');return}
     navigator.clipboard.writeText(rows.map(r=>r.map(x=>String(x).replace(/\s+/g,' ')).join('\t')).join('\n')).then(()=>say('Tabel tersalin. Tempel di Google Sheets atau Excel.'),()=>say('Browser menolak menyalin.'));return}
 });
-scr.addEventListener('input',e=>{if(e.target.id==='segIn'){addSeg=e.target.value;readForm();const p=e.target.selectionStart;render();const n=$('#segIn');n.focus();n.setSelectionRange(p,p);return}if(e.target.id==='cq'||e.target.id==='cq2'){q=e.target.value;const id=e.target.id,p=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)}});
+scr.addEventListener('input',e=>{if(e.target.dataset.wil){wilSug(e.target);return}if(e.target.id==='segIn'){addSeg=e.target.value;readForm();const p=e.target.selectionStart;render();const n=$('#segIn');n.focus();n.setSelectionRange(p,p);return}if(e.target.id==='cq'||e.target.id==='cq2'){q=e.target.value;const id=e.target.id,p=e.target.selectionStart;render();const n=$('#'+id);n.focus();n.setSelectionRange(p,p)}});
+scr.addEventListener('focusin',e=>{if(e.target.dataset&&e.target.dataset.wil&&!e.target.value)wilSug(e.target)});
+scr.addEventListener('focusout',e=>{if(e.target.dataset&&e.target.dataset.wil)setTimeout(()=>{const x=$('#'+e.target.id+'Sug');if(x&&!x.contains(document.activeElement))x.innerHTML=''},250)});
 scr.addEventListener('change',e=>{
   if(e.target.id==='cam'&&e.target.files[0])fromFile(e.target.files[0],addPhoto);
-  if(e.target.id==='dProv'||e.target.id==='ceProv'){const pre=e.target.id==='dProv'?'d':'ce';$('#'+pre+'KabBox').innerHTML=kabField(pre,e.target.value,'');$('#'+pre+'Kec').value='';$('#'+pre+'Desa').value='';$('#'+pre+'dlKec').innerHTML='';$('#'+pre+'dlDesa').innerHTML='';if(pre==='d'){readForm();f.kab='';f.kec='';f.desa=''}return}
-  if(e.target.id==='dUnit'||e.target.id==='dKab'||e.target.id==='dKec'){if(e.target.id==='dKab'){$('#dKec').value='';$('#dDesa').value=''}readForm();render()}
-  if(e.target.id==='ceKab'||e.target.id==='ceKec'){const o={kab:normKab($('#ceKab').value),kec:e.target.id==='ceKab'?'':$('#ceKec').value};$('#cedlKec').innerHTML=kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('');$('#cedlDesa').innerHTML=desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('');if(e.target.id==='ceKab'){$('#ceKec').value='';$('#ceDesa').value=''}}
+  if(e.target.id==='dKab'||e.target.id==='ceKab'){const pre=e.target.id==='dKab'?'d':'ce';
+    if(e.target.value==='__lain'){$('#'+pre+'KabBox').innerHTML=kabSel(pre,{prov:LAIN,kab:''});$('#'+pre+'Prov').value=LAIN;$('#'+pre+'Kab').focus()}
+    else{const k=normKab(e.target.value),p=provOf(k);$('#'+pre+'Prov').value=e.target.dataset.lain?LAIN:p;
+      if(p&&!(WILS[p][k]||{})[$('#'+pre+'Kec').value]){$('#'+pre+'Kec').value='';$('#'+pre+'Desa').value=''}}
+    if(pre==='d'){readForm();render()}return}
+  if(e.target.id==='dUnit'){readForm();render()}
   if(e.target.id==='remWho'){rem.who=e.target.value;render()}
   const exm={exF:'from',exT:'to',exW:'who',exR:'reg'};if(exm[e.target.id]){ex[exm[e.target.id]]=e.target.value;render()}
   if(e.target.id==='exAuto'){ex.auto=e.target.checked;say(ex.auto?'Kirim otomatis aktif (simulasi).':'Kirim otomatis dimatikan.')}
@@ -717,7 +761,7 @@ function init(data){
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e;if(db&&tab==='home')render()});
 window.addEventListener('appinstalled',()=>{instEvt=null;isApp=true;say('Marketing Sejati terpasang di layar utama.');if(db&&tab==='home')render()});
-fetch('pelanggan.json').then(r=>r.json()).then(d=>{init(d);sync()}).catch(()=>{$('#scr').innerHTML='<div class="empty">Data pelanggan gagal dimuat. Muat ulang halaman.</div>'});
+Promise.all([fetch('pelanggan.json').then(r=>r.json()),fetch('wilayah-sulawesi.json').then(r=>r.json()).catch(()=>({}))]).then(([d,w])=>{initWil(w);init(d);sync()}).catch(()=>{$('#scr').innerHTML='<div class="empty">Data pelanggan gagal dimuat. Muat ulang halaman.</div>'});
 }
 </script>
 </body>
