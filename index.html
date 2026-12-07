@@ -149,8 +149,8 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const NONE='Tanpa keterangan';
 let instEvt=null,isApp=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const DEFACC=[{u:'ilham',n:'Ilham Nurdin',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'risal',n:'Risal',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ambo',n:'Ambo Tuo',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'barlin',n:'Barlin',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'juang',n:'Juang Nasakti Rambe',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ainul',n:'Ibu Ainul Munir',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'try',n:'Bu Try',role:'spv',area:'Kantor',pw:'sejati',on:true}];
-const ACCVER=4;
+const DEFACC=[{u:'ilham',n:'Ilham Nurdin',role:'sales',area:'Sulawesi Selatan & Sulawesi Barat',pw:'sejati',on:true},{u:'risal',n:'Risal',role:'sales',area:'Belum ditentukan',pw:'sejati',on:true},{u:'ambo',n:'Ambo Tuo',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'barlin',n:'Barlin',role:'sales',area:'Sulawesi Tenggara',pw:'sejati',on:true},{u:'juang',n:'Juang Nasakti Rambe',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'ainul',n:'Ibu Ainul Munir',role:'sales',area:'Sulawesi Tengah',pw:'sejati',on:true},{u:'try',n:'Bu Try',role:'spv',area:'Kantor',pw:'sejati',on:true}];
+const ACCVER=4,AREAVER=1;
 const ROLES={sales:'Marketing',spv:'Supervisor'};
 const curAcc=()=>db&&db.acc.find(a=>a.u===db.cur);
 const TEAMF=()=>db.acc.filter(a=>a.role==='sales').map(a=>a.n);
@@ -241,7 +241,7 @@ setInterval(sync,60000);
 const syncPill=v=>v.dirty?'<span class="pill wait">Menunggu kirim</span>':v.syncedAt?'<span class="pill ok">Terkirim</span>':'';
 
 /* ---- laporan server untuk supervisor ---- */
-let rem={list:null,busy:false,err:'',who:'',open:null};
+let rem={list:null,busy:false,err:'',who:'',prov:'',open:null};
 async function loadRemote(){
   if(!db.rkey)return;rem.busy=true;rem.err='';render();
   try{const r=await fetch('/api/reports',{headers:{'x-report-key':db.rkey},cache:'no-store'});
@@ -250,10 +250,10 @@ async function loadRemote(){
   rem.busy=false;render();
 }
 const phUrl=p=>`/api/photo?p=${encodeURIComponent(p)}&key=${encodeURIComponent(db.rkey)}`;
-const remRows=()=>(rem.list||[]).filter(r=>!rem.who||r.who===rem.who);
+const remRows=()=>(rem.list||[]).filter(r=>(!rem.who||r.who===rem.who)&&(!rem.prov||(provOf(normKab(r.kab))||'Lainnya')===rem.prov));
 function remCsv(){
-  const H=['Tanggal','Jam','Marketing','Nama/Toko','No. Telepon','Kelurahan/Desa','Kecamatan','Kabupaten/Kota','Detail Alamat','Segmen/Kategori','Komoditi','Luas Lahan','Minat','Keterangan','Tindak Lanjut','Rencana','Koordinat','Akurasi (m)','Jarak ke titik pelanggan (m)','Link Google Maps','Jumlah Foto','Status','Diterima Server'];
-  const rows=remRows().map(r=>{const c=r.customer||{},d=new Date(r.at);return [d.toLocaleDateString('id-ID',TZ),d.toLocaleTimeString('id-ID',{...TZ,hour:'2-digit',minute:'2-digit'}),r.who,c.name,c.phone,r.desa,r.kec,kabTxt(r.kab||''),r.det,r.seg+(r.jab?' ('+r.jab+')':''),(r.kom||[]).join(', '),r.luas?r.luas+' '+r.unit:'',r.minat,r.ket,r.fu,r.fuNote,r.gps?r.gps.lat.toFixed(6)+', '+r.gps.lng.toFixed(6):'',r.gps?r.gps.acc:'',r.dist||'',r.gps?gmap(r.gps.lat,r.gps.lng):'',(r.photos||[]).length,r.done?'Lengkap':'Draf',new Date(r.receivedAt).toLocaleString('id-ID',TZ)]});
+  const H=['Tanggal','Jam','Marketing','Nama/Toko','No. Telepon','Kelurahan/Desa','Kecamatan','Kabupaten/Kota','Provinsi','Detail Alamat','Segmen/Kategori','Komoditi','Luas Lahan','Minat','Keterangan','Tindak Lanjut','Rencana','Koordinat','Akurasi (m)','Jarak ke titik pelanggan (m)','Link Google Maps','Jumlah Foto','Status','Diterima Server'];
+  const rows=remRows().map(r=>{const c=r.customer||{},d=new Date(r.at);return [d.toLocaleDateString('id-ID',TZ),d.toLocaleTimeString('id-ID',{...TZ,hour:'2-digit',minute:'2-digit'}),r.who,c.name,c.phone,r.desa,r.kec,kabTxt(r.kab||''),provOf(normKab(r.kab)),r.det,r.seg+(r.jab?' ('+r.jab+')':''),(r.kom||[]).join(', '),r.luas?r.luas+' '+r.unit:'',r.minat,r.ket,r.fu,r.fuNote,r.gps?r.gps.lat.toFixed(6)+', '+r.gps.lng.toFixed(6):'',r.gps?r.gps.acc:'',r.dist||'',r.gps?gmap(r.gps.lat,r.gps.lng):'',(r.photos||[]).length,r.done?'Lengkap':'Draf',new Date(r.receivedAt).toLocaleString('id-ID',TZ)]});
   return [H,...rows];
 }
 function remote(){
@@ -270,7 +270,8 @@ function remote(){
   return `<div class="row"><h2 class="grow">Laporan uji coba</h2><button class="btn sm" id="remReload">${rem.busy?'Memuat…':'Muat ulang'}</button></div>
   <p class="sub">Semua laporan yang terkirim dari HP marketing.</p>${rem.err?`<div class="note">${esc(rem.err)}</div>`:''}
   <div class="kpi"><div><b>${rows.length}</b><span>laporan</span></div><div><b>${today}</b><span>hari ini</span></div><div><b>${rows.filter(r=>!r.done).length}</b><span>masih draf</span></div></div>
-  <label for="remWho">Marketing</label><select id="remWho"><option value="">Semua</option>${who.map(w=>`<option ${w===rem.who?'selected':''}>${esc(w)}</option>`).join('')}</select>
+  <div class="two"><div><label for="remWho">Marketing</label><select id="remWho"><option value="">Semua</option>${who.map(w=>`<option ${w===rem.who?'selected':''}>${esc(w)}</option>`).join('')}</select></div>
+  <div><label for="remProv">Provinsi</label><select id="remProv"><option value="">Semua</option>${[...Object.keys(PROVKAB),'Lainnya'].map(p=>`<option ${p===rem.prov?'selected':''}>${esc(p)}</option>`).join('')}</select></div></div>
   <div class="acts"><button class="btn" id="remCopy">Salin tabel</button><button class="btn pri" id="remCsv">Unduh Excel (CSV)</button></div>
   <h3>Daftar laporan</h3>${rows.length?`<ul class="list">${rows.map(r=>`<li><button class="item click" data-rem="${esc(r.id)}"><div class="row"><b class="grow">${esc((r.customer||{}).name||'?')}</b><span class="sub">${esc(new Date(r.at).toLocaleString('id-ID',{...TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div>
    <div class="row"><span class="pill">${esc(r.who)}</span>${r.done?'<span class="pill ok">Lengkap</span>':'<span class="pill wait">Draf</span>'}<span class="pill">${(r.photos||[]).length} foto</span>${r.dist>300?`<span class="pill wait">${r.dist} m dari titik</span>`:''}</div>
@@ -541,10 +542,10 @@ function render(){
   const net=$('#net');net.textContent=online?'Online':'Offline';net.className='pill net '+(online?'ok':'wait');
 }
 const go=(t,v)=>{tab=t;view=v||null;q='';addSeg=null;cedit=false;render();$('#scr').scrollTop=0};
-$('#logout').onclick=()=>{rem={list:null,busy:false,err:'',who:'',open:null};db.cur=null;f=null;save();go('home');say('Anda sudah keluar.')};
+$('#logout').onclick=()=>{rem={list:null,busy:false,err:'',who:'',prov:'',open:null};db.cur=null;f=null;save();go('home');say('Anda sudah keluar.')};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 let rs=0;$('#reset').onclick=()=>{if(!rs){rs=1;$('#reset').textContent='Yakin? Klik lagi';setTimeout(()=>{rs=0;$('#reset').textContent='Kosongkan data'},4000);return}
-  rs=0;$('#reset').textContent='Kosongkan data';db={cust:[],visits:[],segX:[],segLahan:[],acc:db.acc,accVer:db.accVer,cur:db.cur};f=null;save();go('home');say('Data kunjungan dan pelanggan dikosongkan. Akun tetap ada.')};
+  rs=0;$('#reset').textContent='Kosongkan data';db={cust:[],visits:[],segX:[],segLahan:[],acc:db.acc,accVer:db.accVer,areaVer:db.areaVer,cur:db.cur};f=null;save();go('home');say('Data kunjungan dan pelanggan dikosongkan. Akun tetap ada.')};
 $('#net').onclick=()=>say(online?'HP sedang online. Laporan langsung terkirim.':'HP sedang offline. Laporan tersimpan dan terkirim otomatis saat ada sinyal.');
 
 const val=id=>{const e=$('#'+id);return e?e.value.trim():undefined};
@@ -630,6 +631,7 @@ scr.addEventListener('change',e=>{
   if(e.target.id==='dUnit'||e.target.id==='dKab'||e.target.id==='dKec'){if(e.target.id==='dKab'){$('#dKec').value='';$('#dDesa').value=''}readForm();render()}
   if(e.target.id==='ceKab'||e.target.id==='ceKec'){const o={kab:normKab($('#ceKab').value),kec:e.target.id==='ceKab'?'':$('#ceKec').value};$('#cedlKec').innerHTML=kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('');$('#cedlDesa').innerHTML=desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('');if(e.target.id==='ceKab'){$('#ceKec').value='';$('#ceDesa').value=''}}
   if(e.target.id==='remWho'){rem.who=e.target.value;render()}
+  if(e.target.id==='remProv'){rem.prov=e.target.value;render()}
   const exm={exF:'from',exT:'to',exW:'who',exR:'reg'};if(exm[e.target.id]){ex[exm[e.target.id]]=e.target.value;render()}
   if(e.target.id==='exAuto'){ex.auto=e.target.checked;say(ex.auto?'Kirim otomatis aktif (simulasi).':'Kirim otomatis dimatikan.')}
 });
@@ -681,6 +683,7 @@ function init(data){
   try{db=JSON.parse(localStorage.getItem(KEY))}catch(e){}
   if(!db){db={cust:[],visits:[],segX:[],segLahan:[]};save()}
   if(!db.acc||db.accVer!==ACCVER){db.acc=JSON.parse(JSON.stringify(DEFACC));db.accVer=ACCVER;db.cur=null;save()}
+  if((db.areaVer||0)<AREAVER){DEFACC.forEach(d=>{const a=db.acc.find(x=>x.u===d.u);if(a)a.area=d.area});db.areaVer=AREAVER;save()}
   render();
 }
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('/sw.js').catch(()=>{});
