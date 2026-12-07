@@ -178,7 +178,7 @@ const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 const TZ={timeZone:'Asia/Makassar'};
 const stampTime=iso=>new Date(iso).toLocaleString('id-ID',{...TZ,weekday:'short',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})+' WITA';
 
-let db=null,role='sales',tab='home',view=null,online=true,q='',f=null;
+let db=null,role='sales',tab='home',view=null,online=navigator.onLine!==false,q='',f=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){say('Penyimpanan browser penuh. Di aplikasi jadi, foto langsung terkirim ke server.')}};
 const toastEl=$('#toast');let tt;
 const say=m=>{toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),3400)};
@@ -231,6 +231,61 @@ function reverseGeo(v,c){
   const ds=WIL[kab][kec];return {desa:ds[Math.floor(Math.random()*ds.length)],kec,kab};
 }
 const geoLine=g=>g&&(g.desa||g.kec||g.kab)?`<div class="geo"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><b>${g.desa?'Desa/Kel. '+esc(g.desa):'Desa belum terbaca'}</b><div class="sub">${g.kec?'Kec. '+esc(g.kec)+' · ':''}${esc(kabTxt(g.kab))}</div></div></div>`:'';
+
+/* ---- kirim laporan ke server (Vercel Blob) ---- */
+let syncing=false;
+async function sync(){
+  if(syncing||!db||!navigator.onLine)return;syncing=true;
+  try{for(const v of db.visits.filter(x=>x.dirty)){
+    const c=cust(v.cust);const sent=v.sentPhotos||[];
+    const visit={...v,photos:v.photos.map((p,i)=>sent[i]||p)};delete visit.sentPhotos;delete visit.dirty;delete visit.geo;
+    const r=await fetch('/api/report',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({visit,customer:{name:c.name,phone:c.phone,seg:c.seg,jab:c.jab,desa:c.desa,kec:c.kec,kab:c.kab,det:c.det,pin:c.pin}})});
+    if(!r.ok)throw new Error(r.status);const j=await r.json();
+    v.sentPhotos=j.photos;v.dirty=false;v.syncedAt=j.receivedAt;save();
+  }}catch(e){}finally{syncing=false;if(db&&curAcc())render()}
+}
+addEventListener('online',()=>{online=true;sync()});addEventListener('offline',()=>{online=false;render()});
+setInterval(sync,60000);
+const syncPill=v=>v.dirty?'<span class="pill wait">Menunggu kirim</span>':v.syncedAt?'<span class="pill ok">Terkirim</span>':'';
+
+/* ---- laporan server untuk supervisor ---- */
+let rem={list:null,busy:false,err:'',who:'',open:null};
+async function loadRemote(){
+  if(!db.rkey)return;rem.busy=true;rem.err='';render();
+  try{const r=await fetch('/api/reports',{headers:{'x-report-key':db.rkey},cache:'no-store'});
+    if(r.status===401){rem.err='Kode akses salah.';db.rkey='';save()}else if(!r.ok)throw 0;else rem.list=(await r.json()).reports}
+  catch(e){rem.err='Gagal memuat. Periksa sinyal lalu coba lagi.'}
+  rem.busy=false;render();
+}
+const phUrl=p=>`/api/photo?p=${encodeURIComponent(p)}&key=${encodeURIComponent(db.rkey)}`;
+const remRows=()=>(rem.list||[]).filter(r=>!rem.who||r.who===rem.who);
+function remCsv(){
+  const H=['Tanggal','Jam','Marketing','Nama/Toko','No. Telepon','Kelurahan/Desa','Kecamatan','Kabupaten/Kota','Detail Alamat','Segmen/Kategori','Komoditi','Luas Lahan','Minat','Keterangan','Tindak Lanjut','Rencana','Koordinat','Akurasi (m)','Jarak ke titik pelanggan (m)','Link Google Maps','Jumlah Foto','Status','Diterima Server'];
+  const rows=remRows().map(r=>{const c=r.customer||{},d=new Date(r.at);return [d.toLocaleDateString('id-ID',TZ),d.toLocaleTimeString('id-ID',{...TZ,hour:'2-digit',minute:'2-digit'}),r.who,c.name,c.phone,r.desa,r.kec,kabTxt(r.kab||''),r.det,r.seg+(r.jab?' ('+r.jab+')':''),(r.kom||[]).join(', '),r.luas?r.luas+' '+r.unit:'',r.minat,r.ket,r.fu,r.fuNote,r.gps?r.gps.lat.toFixed(6)+', '+r.gps.lng.toFixed(6):'',r.gps?r.gps.acc:'',r.dist||'',r.gps?gmap(r.gps.lat,r.gps.lng):'',(r.photos||[]).length,r.done?'Lengkap':'Draf',new Date(r.receivedAt).toLocaleString('id-ID',TZ)]});
+  return [H,...rows];
+}
+function remote(){
+  if(!db.rkey)return `<h2>Laporan uji coba</h2><p class="sub">Semua laporan dari HP marketing terkumpul di server. Masukkan kode akses dari Claude.</p>${rem.err?`<div class="note">${esc(rem.err)}</div>`:''}
+    <form id="fKey"><label for="rk">Kode akses laporan</label><input id="rk" autocomplete="off" autocapitalize="none"><button class="btn pri full">Buka laporan</button></form>`;
+  if(rem.list===null&&!rem.busy&&!rem.err){setTimeout(loadRemote);return '<div class="empty">Memuat laporan…</div>'}
+  if(rem.open){const r=rem.list.find(x=>x.id===rem.open);const c=r.customer||{};const fl=(l,x)=>`<div><span class="sub">${l}</span><div>${esc(x||NONE)}</div></div>`;
+    return `<button class="back" id="remBack">← Kembali</button><h2>${esc(c.name)}</h2><p class="sub">${esc(r.who)} · ${esc(stampTime(r.at))}</p>${contact({phone:c.phone||''},false)}
+    ${geoLine(r.desa?{desa:r.desa,kec:r.kec,kab:r.kab}:null)}${r.gps?miniMap(r.gps,c.pin&&r.dist?c.pin:null,r.dist):''}
+    <div class="photos big">${(r.photos||[]).map(p=>`<button type="button" class="ph"><img src="${esc(phUrl(p))}" alt="Foto kunjungan" loading="lazy"></button>`).join('')||'<span class="sub">Tidak ada foto.</span>'}</div>
+    <div class="sect" style="display:grid;gap:10px">${fl('Status',r.done?'Lengkap':'Draf (belum dilengkapi)')}${fl('Segmen',r.seg+(r.jab?' · '+r.jab:''))}${fl('Komoditi',(r.kom||[]).join(', '))}${fl('Luas lahan',r.luas?r.luas+' '+r.unit:'')}${fl('Minat',r.minat)}${fl('Keterangan',r.ket)}${fl('Tindak lanjut',r.fu?r.fu+' · '+r.fuNote:'')}</div>`}
+  const rows=remRows(),who=[...new Set((rem.list||[]).map(r=>r.who))].sort();
+  const today=rows.filter(r=>ymd(new Date(r.at))===ymd(new Date())).length;
+  return `<div class="row"><h2 class="grow">Laporan uji coba</h2><button class="btn sm" id="remReload">${rem.busy?'Memuat…':'Muat ulang'}</button></div>
+  <p class="sub">Semua laporan yang terkirim dari HP marketing.</p>${rem.err?`<div class="note">${esc(rem.err)}</div>`:''}
+  <div class="kpi"><div><b>${rows.length}</b><span>laporan</span></div><div><b>${today}</b><span>hari ini</span></div><div><b>${rows.filter(r=>!r.done).length}</b><span>masih draf</span></div></div>
+  <label for="remWho">Marketing</label><select id="remWho"><option value="">Semua</option>${who.map(w=>`<option ${w===rem.who?'selected':''}>${esc(w)}</option>`).join('')}</select>
+  <div class="acts"><button class="btn" id="remCopy">Salin tabel</button><button class="btn pri" id="remCsv">Unduh Excel (CSV)</button></div>
+  <h3>Daftar laporan</h3>${rows.length?`<ul class="list">${rows.map(r=>`<li><button class="item click" data-rem="${esc(r.id)}"><div class="row"><b class="grow">${esc((r.customer||{}).name||'?')}</b><span class="sub">${esc(new Date(r.at).toLocaleString('id-ID',{...TZ,day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</span></div>
+   <div class="row"><span class="pill">${esc(r.who)}</span>${r.done?'<span class="pill ok">Lengkap</span>':'<span class="pill wait">Draf</span>'}<span class="pill">${(r.photos||[]).length} foto</span>${r.dist>300?`<span class="pill wait">${r.dist} m dari titik</span>`:''}</div>
+   <div class="sub">${esc([r.desa&&'Desa '+r.desa,r.kec&&'Kec. '+r.kec,kabTxt(r.kab||'')].filter(Boolean).join(', ')||NONE)}</div></button></li>`).join('')}</ul>`:'<div class="empty">Belum ada laporan yang terkirim.</div>'}
+  <button class="btn full" id="goAcc">Kelola akun (${db.acc.filter(a=>a.on).length} aktif)</button>
+  <button class="back" id="keyOut" style="margin-top:8px">Ganti kode akses</button>`;
+}
 
 /* ---- GPS asli + nama lokasi (OpenStreetMap Nominatim) ---- */
 function calcDist(v){const c=v.cust&&cust(v.cust);v.dist=c&&c.pin&&v.gps?Math.round(Math.hypot((v.gps.lat-c.pin[0])*111e3,(v.gps.lng-c.pin[1])*111e3*Math.cos(v.gps.lat*Math.PI/180))):0}
@@ -331,19 +386,14 @@ function sheetPanel(){
 function visitCard(v){
   const c=cust(v.cust);
   return `<li><button class="item click" data-open="${esc(v.id)}"><div class="row"><b class="grow">${esc(c.name)}</b><span class="sub">${esc(dt(v.at))} · ${esc(tm(v.at))}</span></div>
-  <div class="row">${v.done?`<span class="pill ok">Lengkap</span>`:`<span class="pill wait">Perlu dilengkapi</span>`}${role==='spv'?`<span class="pill">${esc(v.who)}</span>`:''}${locPill(v)}<span class="pill">${v.photos.length} foto</span></div>
+  <div class="row">${v.done?`<span class="pill ok">Lengkap</span>`:`<span class="pill wait">Perlu dilengkapi</span>`}${role==='spv'?`<span class="pill">${esc(v.who)}</span>`:''}${locPill(v)}<span class="pill">${v.photos.length} foto</span>${syncPill(v)}</div>
   <div class="sub">${esc(c.addr||NONE)}${v.done?' · '+esc(gap(v)):''}</div></button></li>`;
 }
 const list=(arr,empty)=>arr.length?`<ul class="list">${arr.map(visitCard).join('')}</ul>`:`<div class="empty">${empty}</div>`;
 
 function home(){
   const all=mine(),today=all.filter(v=>dt(v.at)==='Hari ini'),dr=drafts();
-  if(role==='spv'){const far=all.filter(v=>v.dist>300).length;
-    return `<h2>Ringkasan tim</h2><p class="sub">Kunjungan tim marketing Sulawesi Tengah.</p>
-    <div class="kpi"><div><b>${today.length}</b><span>kunjungan hari ini</span></div><div><b>${dr.length}</b><span>belum lengkap</span></div><div><b>${far}</b><span>lokasi perlu dicek</span></div></div>
-    ${sheetPanel(all)}
-    <button class="btn full" id="goAcc">Kelola akun (${db.acc.filter(a=>a.on).length} aktif)</button>
-    <h3>Semua kunjungan</h3>${list(all,'Belum ada kunjungan.')}`}
+  if(role==='spv')return remote();
   return `<h2>Selamat pagi, ${esc(me().replace(/^(pak|bu|ibu|bapak)\s+/i,'').split(' ')[0])}</h2><p class="sub">Isi di lokasi seperlunya. Sisanya bisa dilengkapi kapan saja.</p>
   <div class="kpi"><div><b>${today.length}</b><span>kunjungan hari ini</span></div><div><b>${dr.length}</b><span>perlu dilengkapi</span></div><div><b>${db.cust.length}</b><span>pelanggan</span></div></div>
   <button class="btn pri full" id="goCi" style="margin-top:0">Check-in kunjungan</button>
@@ -481,11 +531,11 @@ function render(){
   const net=$('#net');net.textContent=online?'Online':'Offline';net.className='pill net '+(online?'ok':'wait');
 }
 const go=(t,v)=>{tab=t;view=v||null;q='';addSeg=null;cedit=false;render();$('#scr').scrollTop=0};
-$('#logout').onclick=()=>{db.cur=null;f=null;save();go('home');say('Anda sudah keluar.')};
+$('#logout').onclick=()=>{rem={list:null,busy:false,err:'',who:'',open:null};db.cur=null;f=null;save();go('home');say('Anda sudah keluar.')};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 let rs=0;$('#reset').onclick=()=>{if(!rs){rs=1;$('#reset').textContent='Yakin? Klik lagi';setTimeout(()=>{rs=0;$('#reset').textContent='Kosongkan data'},4000);return}
   rs=0;$('#reset').textContent='Kosongkan data';db={cust:[],visits:[],segX:[],segLahan:[],acc:db.acc,accVer:db.accVer,cur:db.cur};f=null;save();go('home');say('Data kunjungan dan pelanggan dikosongkan. Akun tetap ada.')};
-$('#net').onclick=()=>{online=!online;render();say(online?'Kembali online. Data tertunda terkirim.':'Mode offline: semua tetap bisa diisi.')};
+$('#net').onclick=()=>say(online?'HP sedang online. Laporan langsung terkirim.':'HP sedang offline. Laporan tersimpan dan terkirim otomatis saat ada sinyal.');
 
 const val=id=>{const e=$('#'+id);return e?e.value.trim():undefined};
 function readForm(){
@@ -503,10 +553,10 @@ function commit(done){
   if(done){if(!f.kab||!f.kec||!f.desa)return say('Lengkapi kabupaten/kota, kecamatan, dan kelurahan/desa.');if(!f.seg)return say('Pilih segmen, atau "Tanpa keterangan".')}
   const isNew=view.k==='form';const land=needLand(f.seg),kom=needKom(f.seg);if(!kom)f.kom=[];if(!land){f.luas='';f.unit=NONE}
   if(done&&!f.done)f.done=new Date().toISOString();
-  const {newc,nName,nAddr,nPh,...rec}=f;
+  const {newc,nName,nAddr,nPh,...rec}=f;rec.dirty=true;
   if(isNew)db.visits.unshift(rec);else{const i=db.visits.findIndex(x=>x.id===rec.id);db.visits[i]=rec}
   const c=cust(rec.cust);Object.assign(c,{seg:rec.seg,jab:rec.jab,desa:rec.desa,kec:rec.kec,kab:rec.kab,det:rec.det});c.addr=addrOf(c);if(kom)c.kom=[...rec.kom];if(land)Object.assign(c,{luas:rec.luas,unit:rec.unit});if(!c.pin&&rec.gps)c.pin=[rec.gps.lat,rec.gps.lng];
-  f=null;save();go('visit');
+  f=null;save();go('visit');sync();
   say(done?'Laporan lengkap. Data pelanggan ikut diperbarui.':'Tersimpan. Lengkapi kapan saja, tanpa batas waktu.');
 }
 const scr=$('#scr');
@@ -541,6 +591,12 @@ scr.addEventListener('click',e=>{
     if(g.dataset.chips==='seg'){readForm();render()}
     return}
   if(b.id==='saveDraft'){commit(false);return}
+  if(b.id==='remReload'){loadRemote();return}
+  if(b.dataset.rem){rem.open=b.dataset.rem;render();scr.scrollTop=0;return}
+  if(b.id==='remBack'){rem.open=null;render();return}
+  if(b.id==='keyOut'){db.rkey='';rem.list=null;save();render();return}
+  if(b.id==='remCopy'){navigator.clipboard.writeText(remCsv().map(r=>r.map(x=>String(x??'').replace(/\s+/g,' ')).join('\t')).join('\n')).then(()=>say('Tabel tersalin. Tempel di Google Sheets atau Excel.'),()=>say('Browser menolak menyalin.'));return}
+  if(b.id==='remCsv'){const csv=remCsv().map(r=>r.map(x=>'"'+String(x??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download='laporan-kunjungan-'+ymd(new Date())+'.csv';a.click();return}
   if(b.id==='goAcc'){view={k:'acc'};accNew=false;render();scr.scrollTop=0;return}
   if(b.id==='acOpen'){accNew=true;render();$('#acN').focus();return}
   if(b.id==='acCancel'){accNew=false;render();return}
@@ -561,14 +617,16 @@ scr.addEventListener('change',e=>{
   if(e.target.id==='cam'&&e.target.files[0])fromFile(e.target.files[0],addPhoto);
   if(e.target.id==='dUnit'||e.target.id==='dKab'||e.target.id==='dKec'){if(e.target.id==='dKab'){$('#dKec').value='';$('#dDesa').value=''}readForm();render()}
   if(e.target.id==='ceKab'||e.target.id==='ceKec'){const o={kab:$('#ceKab').value,kec:e.target.id==='ceKab'?'':$('#ceKec').value};$('#cedlKec').innerHTML=kecOpts(o.kab).map(x=>`<option value="${esc(x)}">`).join('');$('#cedlDesa').innerHTML=desaOpts(o.kab,o.kec).map(x=>`<option value="${esc(x)}">`).join('');if(e.target.id==='ceKab'){$('#ceKec').value='';$('#ceDesa').value=''}}
+  if(e.target.id==='remWho'){rem.who=e.target.value;render()}
   const exm={exF:'from',exT:'to',exW:'who',exR:'reg'};if(exm[e.target.id]){ex[exm[e.target.id]]=e.target.value;render()}
   if(e.target.id==='exAuto'){ex.auto=e.target.checked;say(ex.auto?'Kirim otomatis aktif (simulasi).':'Kirim otomatis dimatikan.')}
 });
 scr.addEventListener('submit',e=>{e.preventDefault();
   if(e.target.id==='fDet')commit(true);
+  if(e.target.id==='fKey'){db.rkey=$('#rk').value.trim();rem.list=null;save();loadRemote();return}
   if(e.target.id==='fLogin'){const u=$('#lgU').value.trim().toLowerCase(),pw=$('#lgP').value;const a=db.acc.find(x=>x.u===u);
     if(!a||a.pw!==pw)return say('Username atau kata sandi salah.');if(!a.on)return say('Akun ini sedang nonaktif. Hubungi supervisor.');
-    db.cur=a.u;save();go('home');say('Selamat datang, '+a.n+'.')}
+    db.cur=a.u;save();go('home');sync();say('Selamat datang, '+a.n+'.')}
   if(e.target.id==='fAcc'){const n=$('#acN').value.trim(),u=$('#acU').value.trim().toLowerCase();
     if(n.length<3)return say('Isi nama lengkap.');if(!/^[a-z0-9._]{3,20}$/.test(u))return say('Username 3–20 karakter: huruf kecil, angka, titik, atau garis bawah.');
     if(db.acc.some(a=>a.u===u))return say('Username itu sudah dipakai.');
@@ -586,7 +644,7 @@ function init(data){
   if(!db.acc||db.accVer!==ACCVER){db.acc=JSON.parse(JSON.stringify(DEFACC));db.accVer=ACCVER;db.cur=null;save()}
   render();
 }
-fetch('pelanggan.json').then(r=>r.json()).then(init).catch(()=>{$('#scr').innerHTML='<div class="empty">Data pelanggan gagal dimuat. Muat ulang halaman.</div>'});
+fetch('pelanggan.json').then(r=>r.json()).then(d=>{init(d);sync()}).catch(()=>{$('#scr').innerHTML='<div class="empty">Data pelanggan gagal dimuat. Muat ulang halaman.</div>'});
 }
 </script>
 </body>

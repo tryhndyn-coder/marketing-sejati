@@ -11,3 +11,9 @@ Batasan versi uji coba: data tersimpan di browser HP masing-masing (localStorage
 login hanya peragaan (kata sandi awal `sejati`); kirim ke Google Sheets belum aktif.
 
 Situs statis tanpa build. Deploy: Vercel.
+
+## Penyimpanan laporan (uji coba)
+
+- `POST /api/report` menyimpan laporan + foto ke Vercel Blob (store privat).
+- `GET /api/reports` dan `GET /api/photo` hanya bisa dibuka dengan kode akses (`REPORT_KEY`).
+- Variabel lingkungan: `BLOB_READ_WRITE_TOKEN` (otomatis dari Vercel Blob), `REPORT_KEY`.
