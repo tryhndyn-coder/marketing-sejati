@@ -73,6 +73,7 @@ textarea{min-height:90px;resize:vertical}
 .photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .photos img,.photos .add{width:76px;height:76px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
 .photos .add{display:grid;place-items:center;border-style:dashed;color:var(--mute);font-size:13px;text-align:center;cursor:pointer;position:relative;margin:0;font-weight:400}
+.pwBox{position:relative}.pwBox input{padding-right:52px}.pwEye{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;border-radius:10px}.pwEye[aria-pressed=true]{color:var(--accInk)}
 .photos .add input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .note{border-left:3px solid var(--acc);background:#4c7f5a12;padding:10px 12px;border-radius:0 10px 10px 0;font-size:14px;margin:10px 0}
 .note.calm{border-color:var(--mute);background:var(--soft)}
@@ -473,7 +474,7 @@ function calc(){
 function login(){
   return `<h2>Masuk</h2><p class="sub">Pakai username dan kata sandi dari supervisor.</p>
   <form id="fLogin"><label for="lgU">Username</label><input id="lgU" autocomplete="username" autocapitalize="none" spellcheck="false">
-  <label for="lgP">Kata sandi</label><input id="lgP" type="password" autocomplete="current-password">
+  <label for="lgP">Kata sandi</label><div class="pwBox"><input id="lgP" type="password" autocomplete="current-password"><button type="button" class="pwEye" id="pwEye" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eyeX" d="M4 4l16 16" style="display:none"/></svg></button></div>
   <button class="btn pri full">Masuk</button></form>
   <div class="note calm" style="margin-top:18px">Akun uji coba: ${db.acc.filter(a=>a.on).map(a=>`<b>${esc(a.u)}</b> (${esc(ROLES[a.role].toLowerCase())})`).join(', ')}. Kata sandi awal semuanya <b>sejati</b>.</div>`;
 }
@@ -533,7 +534,7 @@ function commit(done){
   say(done?'Laporan lengkap. Data pelanggan ikut diperbarui.':'Tersimpan. Lengkapi kapan saja, tanpa batas waktu.');
 }
 const scr=$('#scr');
-scr.addEventListener('click',e=>{
+scr.addEventListener('click',e=>{const pe=e.target.closest('#pwEye');if(pe){const i=$('#lgP'),on=i.type==='password';i.type=on?'text':'password';pe.setAttribute('aria-pressed',on);pe.setAttribute('aria-label',on?'Sembunyikan kata sandi':'Tampilkan kata sandi');pe.querySelector('.eyeX').style.display=on?'':'none';i.focus();return}
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='goCi'){f={id:'v'+Date.now(),cust:null,who:me(),team:[me()],at:new Date().toISOString(),done:null,gps:null,dist:0,photos:[],seg:'',jab:'',kom:[],luas:'',unit:NONE,prod:[],minat:'',pesaing:'',fu:'',fuNote:'',ket:''};takeGps(f);go('visit',{k:'form'});return}
   if(b.hasAttribute('data-back')){f=null;go(tab);return}
