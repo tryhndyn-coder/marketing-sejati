@@ -23,7 +23,7 @@ h3{font-size:16px;margin:18px 0 8px;font-weight:600}
 p{margin:0 0 10px}
 .sub{color:var(--mute);font-size:14px}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:32px;align-items:start}
+.wrap{max-width:1180px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,16px);display:grid;grid-template-columns:minmax(0,430px);justify-content:center;gap:24px;align-items:start}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 .head{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end}
 .brand{display:flex;gap:10px;align-items:center;font-weight:600;font-size:17px;margin-bottom:6px}
@@ -104,7 +104,7 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
     <div>
       <div class="brand"><span class="dot"></span>Marketing Sejati</div>
       <h1>Check-in sekali, data pelanggan langsung terisi</h1>
-      <p class="sub">Versi uji coba. GPS, kamera, dan nama lokasi sudah asli. Data tersimpan di HP masing-masing dan belum terkirim ke server, jadi supervisor belum bisa melihat laporan dari HP lain. Kirim ke Google Sheets belum aktif.</p>
+      <p class="sub">Versi uji coba. Laporan kunjungan terkirim ke server dan bisa dilihat supervisor.</p>
     </div>
     <button class="btn sm" id="reset" type="button" style="margin-left:auto">Kosongkan data</button>
   </div>
@@ -120,33 +120,6 @@ dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1100px)}dial
     </nav>
   </div>
 
-  <aside class="side">
-    <div class="panel">
-      <h2>Yang sudah kita sepakati</h2>
-      <ul>
-        <li><b>Tahap 1:</b> laporan kunjungan harian dan kalkulator dosis. Pengajuan SPD ditunda.</li>
-        <li><b>Satu layar, tidak isi dua kali.</b> Setelah pelanggan dipilih, alamat, telepon, segmen, komoditi, dan luas lahan langsung terisi dari rekap. Marketing cukup mengubah yang berbeda.</li>
-        <li><b>Tanpa batas waktu.</b> Laporan bisa disimpan setengah jadi dan dilengkapi kapan saja. Supervisor melihat jeda antara kunjungan dan saat laporan dilengkapi.</li>
-        <li><b>Foto hanya dari kamera aplikasi,</b> dengan watermark waktu (WITA), koordinat, akurasi, alamat, nama marketing, dan pelanggan.</li>
-        <li><b>Tarik ke Google Sheets</b> dengan filter tanggal, marketing, dan wilayah, plus opsi kirim otomatis setiap hari.</li>
-        <li><b>Isian mengikuti rekap Sulteng,</b> dengan pilihan "Tanpa keterangan" menggantikan tanda "-".</li>
-        <li><b>Luas lahan</b> diisi angka dengan pilihan satuan, dan disimpan apa adanya.</li>
-        <li><b>Satu akun per marketing.</b> Nama marketing tercatat otomatis dari akun yang dipakai. Kolom tim, produk yang ditawarkan, dan harga pesaing dihapus.</li>
-        <li><b>Segmen bisa ditambah</b> oleh marketing, dengan saran segmen yang mirip supaya tidak muncul variasi ganda.</li>
-        <li><b>Isian menyesuaikan segmen.</b> Komoditi dan luas lahan hanya muncul untuk Petani dan Kelompok tani / Gapoktan, serta segmen baru yang ditandai punya lahan. Pengepul hanya mengisi komoditi.</li>
-        <li><b>Kalkulator Pupuk Pintar</b> jadi menu tersendiri, terpisah dari laporan, dengan rumus tetap seperti aslinya.</li>
-        <li><b>Melengkapi gaji.id,</b> tidak menggantikan absensi atau penggajian.</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h2>Masih perlu jawaban Anda</h2>
-      <ol>
-                        <li><b>Rekap luas dalam hektare.</b> Isian tetap sesuai satuan aslinya. Bolehkah laporan bulanan kantor menampilkan juga padanannya dalam hektare supaya bisa dijumlahkan?</li>
-        <li><b>Pengguna.</b> Siapa saja marketing dan supervisornya, dan apakah ada tim selain Sulteng?</li>
-        <li><b>Google Sheets tujuan.</b> Mau memakai satu sheet kantor yang sudah ada, atau saya buatkan sheet baru dengan tab per bulan?</li>
-      </ol>
-    </div>
-  </aside>
 </div>
 <div class="toast" id="toast" role="status"></div>
 <dialog id="lb" aria-label="Foto"><img id="lbImg" alt="Foto kunjungan ukuran penuh"></dialog>
